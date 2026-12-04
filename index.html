@@ -98,24 +98,11 @@
 <body class="min-h-screen flex flex-col items-center py-10 px-4">
     <div class="bg-backdrop"></div>
 
-    <div class="text-center mb-6 px-6 py-3 rounded-2xl liquid-pill">
+    <div class="text-center mb-8 px-6 py-3 rounded-2xl liquid-pill">
         <h1 class="text-3xl md:text-4xl font-bold mb-1 tracking-tight drop-shadow">
             <span class="text-red-400">Devx Code</span><span class="text-white"> Pro</span>
         </h1>
         <p class="text-gray-200/90 text-xs md:text-sm">Tải Video MP4 2K/1080p, TikTok Không Logo &amp; Nhạc MP3 320kbps</p>
-    </div>
-
-    <div class="w-full max-w-3xl liquid-pill px-4 py-2.5 rounded-2xl mb-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
-        <span class="text-gray-200/85 flex items-center gap-2 shrink-0">
-            <i class="fa-solid fa-server text-cyan-300"></i> Backend API:
-        </span>
-        <div class="flex items-center gap-2 w-full sm:w-auto flex-1 max-w-md">
-            <input type="text" id="api-base-input" placeholder="http://192.168.1.8:5050 hoặc https://xxxx.ngrok-free.app"
-                   class="w-full bg-black/35 border border-white/15 rounded-xl px-3 py-1.5 text-white placeholder-gray-400 focus:outline-none focus:border-white/40">
-            <button onclick="saveApiBase()" class="bg-white/15 hover:bg-white/25 border border-white/20 text-white px-3 py-1.5 rounded-xl shrink-0 transition">
-                Lưu
-            </button>
-        </div>
     </div>
 
     <div class="flex flex-wrap justify-center gap-2 liquid-pill p-1.5 rounded-2xl mb-6">
@@ -188,6 +175,13 @@
         let currentData = null;
 
         function getDefaultApiBase() {
+            const params = new URLSearchParams(window.location.search);
+            const fromQuery = params.get('api');
+            if (fromQuery) {
+                const cleaned = fromQuery.trim().replace(/\/+$/, '');
+                localStorage.setItem('devx_api_base', cleaned);
+                return cleaned;
+            }
             const saved = localStorage.getItem('devx_api_base');
             if (saved) return saved.replace(/\/+$/, '');
             if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
@@ -197,17 +191,6 @@
                 return window.location.origin;
             }
             return 'http://192.168.1.8:5050';
-        }
-
-        function saveApiBase() {
-            const raw = document.getElementById('api-base-input').value.trim();
-            if (!raw) {
-                localStorage.removeItem('devx_api_base');
-                document.getElementById('api-base-input').value = getDefaultApiBase();
-            } else {
-                localStorage.setItem('devx_api_base', raw.replace(/\/+$/, ''));
-            }
-            showStatus('Đã cập nhật địa chỉ Backend API: ' + getDefaultApiBase());
         }
 
         function showStatus(msg) {
@@ -229,8 +212,6 @@
         function hideError() {
             document.getElementById('error-box').classList.add('hidden');
         }
-
-        document.getElementById('api-base-input').value = getDefaultApiBase();
 
         function setPlatform(platform) {
             const input = document.getElementById('url-input');
@@ -345,7 +326,8 @@
                     throw new Error(errText || `HTTP ${res.status}`);
                 }
                 const disposition = res.headers.get('Content-Disposition') || '';
-                const match = disposition.match(/filename\*?=(?:UTF-8''|")?([^";\n]+)/i);
+                const match = disposition.match(/filename\*?=(?:UTF-8''|")?([^";
+]+)/i);
                 const filename = match ? decodeURIComponent(match[1].replace(/"/g, '')) : fallbackName;
 
                 const blob = await res.blob();
