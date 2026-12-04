@@ -7,6 +7,12 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
+        :root {
+            --px: 0px;
+            --py: 0px;
+            --mx: 50%;
+            --my: 50%;
+        }
         body {
             background-color: #0d0f14;
             background-image: url('./hinhnen.png');
@@ -17,195 +23,233 @@
             color: #f3f4f6;
             font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
             transform-origin: center bottom;
+            overflow-x: hidden;
         }
         .bg-backdrop {
             position: fixed;
-            inset: 0;
-            background: radial-gradient(circle at top, rgba(15, 23, 42, 0.35), rgba(8, 10, 15, 0.72));
+            inset: -28px;
+            background:
+                radial-gradient(650px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.14), transparent 55%),
+                radial-gradient(circle at top, rgba(15, 23, 42, 0.35), rgba(8, 10, 15, 0.74));
             z-index: -1;
             pointer-events: none;
+            transform: translate3d(calc(var(--px) * -0.45), calc(var(--py) * -0.45), 0);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
+        .motion-layer {
+            transform: translate3d(calc(var(--px) * 0.22), calc(var(--py) * 0.22), 0);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        body.no-motion .bg-backdrop,
+        body.no-motion .motion-layer {
+            transform: none !important;
+        }
+
+        /* --- MACOS LIQUID GLASS SURFACE + KHÚC XẠ ÁNH SÁNG THEO CHUỘT --- */
         .liquid-glass {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.10) 100%);
-            backdrop-filter: blur(22px) saturate(180%);
-            -webkit-backdrop-filter: blur(22px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.24);
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.05) 48%, rgba(255, 255, 255, 0.12) 100%);
+            backdrop-filter: blur(26px) saturate(195%);
+            -webkit-backdrop-filter: blur(26px) saturate(195%);
+            border: 1px solid rgba(255, 255, 255, 0.28);
             box-shadow:
-                0 20px 50px rgba(0, 0, 0, 0.45),
-                inset 0 1px 1px rgba(255, 255, 255, 0.45),
-                inset 0 -1px 2px rgba(255, 255, 255, 0.12);
+                0 24px 60px rgba(0, 0, 0, 0.48),
+                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.52),
+                inset 0 -1.5px 2px rgba(255, 255, 255, 0.14);
+            transition:
+                transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.35s ease,
+                border-color 0.35s ease;
         }
+        .liquid-glass::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(420px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.22), transparent 65%);
+            pointer-events: none;
+            opacity: 0.9;
+            transition: opacity 0.25s ease;
+        }
+        body.no-motion .liquid-glass::before {
+            display: none;
+        }
+
         .liquid-pill {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
-            backdrop-filter: blur(18px) saturate(170%);
-            -webkit-backdrop-filter: blur(18px) saturate(170%);
-            border: 1px solid rgba(255, 255, 255, 0.22);
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(22px) saturate(185%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
             box-shadow:
-                0 10px 30px rgba(0, 0, 0, 0.35),
-                inset 0 1px 0 rgba(255, 255, 255, 0.38);
+                0 12px 32px rgba(0, 0, 0, 0.36),
+                inset 0 1px 1px rgba(255, 255, 255, 0.45);
+            transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
+        .liquid-pill::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(260px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.24), transparent 70%);
+            pointer-events: none;
+        }
+        body.no-motion .liquid-pill::before {
+            display: none;
+        }
+
+        /* Nút / tab đàn hồi kiểu Liquid Glass */
+        .lg-spring {
+            transition:
+                transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+                filter 0.22s ease,
+                box-shadow 0.28s ease,
+                background 0.25s ease;
+        }
+        .lg-spring:hover {
+            transform: translateY(-1.5px) scale(1.025);
+        }
+        .lg-spring:active {
+            transform: scale(0.95);
+            transition-duration: 0.12s;
+        }
+        body.no-motion .lg-spring,
+        body.no-motion .lg-spring:hover,
+        body.no-motion .lg-spring:active {
+            transform: none !important;
+        }
+
         .liquid-input {
             background: rgba(15, 18, 26, 0.48);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.18);
             box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
-            transition: all 0.25s ease;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
         .liquid-input:focus-within {
-            border-color: rgba(255, 255, 255, 0.48);
-            background: rgba(15, 18, 26, 0.65);
+            border-color: rgba(255, 255, 255, 0.55);
+            background: rgba(15, 18, 26, 0.66);
             box-shadow:
                 inset 0 2px 6px rgba(0, 0, 0, 0.35),
-                0 0 20px rgba(255, 255, 255, 0.12);
+                0 0 24px rgba(255, 255, 255, 0.16);
         }
         .liquid-card {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
             border: 1px solid rgba(255, 255, 255, 0.18);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
-            transition: all 0.2s ease;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
         .liquid-card:hover {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.07));
-            border-color: rgba(255, 255, 255, 0.35);
-            transform: translateY(-1px);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
+            border-color: rgba(255, 255, 255, 0.38);
+            transform: translateY(-2px) scale(1.01);
         }
+        .liquid-card:active {
+            transform: scale(0.985);
+        }
+
         .tab-active-yt {
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.88), rgba(185, 28, 28, 0.88));
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.9), rgba(185, 28, 28, 0.9));
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.48), inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
             color: #fff;
         }
         .tab-active-tt {
-            background: linear-gradient(135deg, rgba(236, 72, 153, 0.88), rgba(6, 182, 212, 0.88));
-            border: 1px solid rgba(255, 255, 255, 0.38);
-            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.9), rgba(6, 182, 212, 0.9));
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.45), inset 0 1.5px 1px rgba(255, 255, 255, 0.58);
             color: #fff;
         }
         .tab-active-sc {
-            background: linear-gradient(135deg, rgba(249, 115, 22, 0.88), rgba(194, 65, 12, 0.88));
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            box-shadow: 0 4px 15px rgba(234, 88, 12, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.9), rgba(194, 65, 12, 0.9));
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            box-shadow: 0 6px 20px rgba(234, 88, 12, 0.48), inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
             color: #fff;
         }
         .tab-active-sp {
-            background: linear-gradient(135deg, rgba(34, 197, 94, 0.88), rgba(21, 128, 61, 0.88));
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            box-shadow: 0 4px 15px rgba(22, 163, 74, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.9), rgba(21, 128, 61, 0.9));
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            box-shadow: 0 6px 20px rgba(22, 163, 74, 0.48), inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
             color: #fff;
         }
         .pill-donate-btn {
-            background: linear-gradient(95deg, rgba(216, 91, 154, 0.92) 0%, rgba(155, 107, 199, 0.92) 50%, rgba(42, 183, 202, 0.92) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: linear-gradient(95deg, rgba(216, 91, 154, 0.94) 0%, rgba(155, 107, 199, 0.94) 50%, rgba(42, 183, 202, 0.94) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.52);
             box-shadow:
-                0 4px 18px rgba(42, 183, 202, 0.38),
-                0 0 14px rgba(216, 91, 154, 0.32),
-                inset 0 1px 1px rgba(255, 255, 255, 0.55);
+                0 6px 22px rgba(42, 183, 202, 0.42),
+                0 0 16px rgba(216, 91, 154, 0.35),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.65);
             color: #ffffff;
         }
         .pill-donate-btn:hover {
             filter: brightness(1.08);
-            transform: translateY(-1px);
         }
-        .pill-donate-btn:active {
-            transform: scale(0.97);
-        }
-        .pill-oke-btn {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(6, 182, 212, 0.9));
-            border: 1px solid rgba(255, 255, 255, 0.42);
-            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        .pill-music-btn {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.92), rgba(14, 165, 233, 0.92));
+            border: 1px solid rgba(255, 255, 255, 0.48);
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.38), inset 0 1.5px 1px rgba(255, 255, 255, 0.58);
             color: #ffffff;
         }
-        .pill-oke-btn:hover {
+        .pill-music-btn:hover {
             filter: brightness(1.08);
-            transform: translateY(-1px);
         }
-        .pill-oke-btn:active {
-            transform: scale(0.97);
+        .pill-motion-btn {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(234, 88, 12, 0.92));
+            border: 1px solid rgba(255, 255, 255, 0.48);
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35), inset 0 1.5px 1px rgba(255, 255, 255, 0.58);
+            color: #ffffff;
         }
-
-        /* --- HIỆU ỨNG CẢ TRANG NHÚN + VẸT NHÚN NHẢY --- */
-        @keyframes pageBounce {
-            0%, 100% { transform: translateY(0) scale(1, 1); }
-            25% { transform: translateY(-8px) scale(1.01, 0.99); }
-            50% { transform: translateY(2px) scale(0.995, 1.01); }
-            75% { transform: translateY(-5px) scale(1.005, 0.995); }
-        }
-        @keyframes parrotHop {
-            0%, 100% { transform: translateY(0) rotate(0deg) scaleX(1); }
-            25% { transform: translateY(-14px) rotate(-6deg) scaleX(1.03); }
-            50% { transform: translateY(2px) rotate(0deg) scaleX(0.97); }
-            75% { transform: translateY(-12px) rotate(6deg) scaleX(1.03); }
-        }
-        @keyframes speakerPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.06); }
-        }
-        body.nhun {
-            animation: pageBounce 0.48s ease-in-out infinite;
-        }
-        #vet.nhun {
-            animation: parrotHop 0.48s ease-in-out infinite;
-        }
-        #vet.bep .speaker-cone {
-            animation: speakerPulse 0.24s ease-in-out infinite;
-        }
-        .stage-checker {
-            background-image:
-                linear-gradient(45deg, rgba(139, 92, 246, 0.45) 25%, transparent 25%),
-                linear-gradient(-45deg, rgba(139, 92, 246, 0.45) 25%, transparent 25%),
-                linear-gradient(45deg, transparent 75%, rgba(139, 92, 246, 0.45) 75%),
-                linear-gradient(-45deg, transparent 75%, rgba(139, 92, 246, 0.45) 75%);
-            background-size: 24px 24px;
-            background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+        .pill-motion-btn:hover {
+            filter: brightness(1.08);
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center py-10 px-4">
     <div class="bg-backdrop"></div>
 
-    <div class="text-center mb-8 px-6 py-3 rounded-2xl liquid-pill">
+    <div class="motion-layer text-center mb-8 px-6 py-3 rounded-2xl liquid-pill">
         <h1 class="text-3xl md:text-4xl font-bold mb-1 tracking-tight drop-shadow">
             <span class="text-red-400">Devx Code</span><span class="text-white"> Pro</span>
         </h1>
         <p class="text-gray-200/90 text-xs md:text-sm">Tải Video MP4 2K/1080p, TikTok Không Logo &amp; Nhạc MP3 320kbps</p>
     </div>
 
-    <div class="flex flex-wrap justify-center gap-2 liquid-pill p-1.5 rounded-full mb-6">
-        <button onclick="setPlatform('youtube')" id="tab-youtube" class="tab-active-yt px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition">
+    <div class="motion-layer flex flex-wrap justify-center gap-2 liquid-pill p-1.5 rounded-full mb-6">
+        <button onclick="setPlatform('youtube')" id="tab-youtube" class="lg-spring tab-active-yt px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
             <i class="fa-brands fa-youtube"></i> YouTube
         </button>
-        <button onclick="setPlatform('tiktok')" id="tab-tiktok" class="text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition">
+        <button onclick="setPlatform('tiktok')" id="tab-tiktok" class="lg-spring text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
             <i class="fa-brands fa-tiktok"></i> TikTok
         </button>
-        <button onclick="setPlatform('soundcloud')" id="tab-soundcloud" class="text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition">
+        <button onclick="setPlatform('soundcloud')" id="tab-soundcloud" class="lg-spring text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
             <i class="fa-brands fa-soundcloud"></i> SoundCloud
         </button>
-        <button onclick="setPlatform('spotify')" id="tab-spotify" class="text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition">
+        <button onclick="setPlatform('spotify')" id="tab-spotify" class="lg-spring text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
             <i class="fa-brands fa-spotify"></i> Spotify
         </button>
-        <button type="button" onclick="openDonateModal()" id="tab-donate" class="pill-donate-btn px-4 md:px-5 py-2 rounded-full font-semibold text-sm flex items-center gap-2 transition cursor-pointer">
+        <button type="button" onclick="openDonateModal()" id="tab-donate" class="lg-spring pill-donate-btn px-4 md:px-5 py-2 rounded-full font-semibold text-sm flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-heart"></i> Ok ty please donate please
         </button>
-        <button type="button" onclick="toggleNhunWidget()" id="tab-nhun" class="bg-purple-600/80 hover:bg-purple-500 border border-white/30 text-white px-4 py-2 rounded-full font-semibold text-sm flex items-center gap-2 transition cursor-pointer">
-            <i class="fa-solid fa-crow"></i> CẢ TRANG NHÚN!
+        <button type="button" onclick="toggleMusicPlayer()" id="tab-music" class="lg-spring pill-music-btn px-4 py-2 rounded-full font-semibold text-sm flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-music"></i> <span id="music-tab-label">Phát nhạc</span>
         </button>
-        <button type="button" onclick="handleOkeClick()" id="tab-oke" class="pill-oke-btn px-4 py-2 rounded-full font-semibold text-sm flex items-center gap-2 transition cursor-pointer">
-            <i class="fa-solid fa-check"></i> OKE
+        <button type="button" onclick="toggleParallaxMotion()" id="tab-motion" class="lg-spring pill-motion-btn px-4 py-2 rounded-full font-semibold text-sm flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> <span id="motion-tab-label">Liquid Glass: Bật</span>
         </button>
     </div>
 
-    <div class="w-full max-w-3xl liquid-glass p-5 rounded-3xl">
+    <div class="motion-layer w-full max-w-3xl liquid-glass p-5 rounded-3xl">
         <div class="flex flex-col sm:flex-row gap-3">
             <div class="relative flex-1 flex items-center liquid-input rounded-2xl px-4 py-3">
                 <i id="input-icon" class="fa-brands fa-youtube text-red-400 text-lg mr-3"></i>
                 <input type="text" id="url-input" placeholder="Dán liên kết YouTube, Shorts hoặc YouTube Music..."
                        class="bg-transparent w-full text-white placeholder-gray-300/70 focus:outline-none text-sm">
-                <button onclick="pasteClipboard()" class="ml-2 bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition shrink-0">
+                <button onclick="pasteClipboard()" class="lg-spring ml-2 bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5 shrink-0 cursor-pointer">
                     <i class="fa-regular fa-clipboard"></i> Dán
                 </button>
             </div>
-            <button onclick="fetchInfo()" id="fetch-btn" class="tab-active-yt hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 transition shrink-0">
+            <button onclick="fetchInfo()" id="fetch-btn" class="lg-spring tab-active-yt hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 shrink-0 cursor-pointer">
                 <i class="fa-solid fa-download"></i> Lấy Link
             </button>
         </div>
@@ -234,10 +278,10 @@
             </div>
 
             <div class="grid grid-cols-2 bg-black/25 border border-white/15 p-1 rounded-2xl mb-4 text-sm font-medium">
-                <button onclick="filterFormats('video')" id="subtab-video" class="bg-white/20 border border-white/25 text-white py-2 rounded-xl transition shadow-sm">
+                <button onclick="filterFormats('video')" id="subtab-video" class="lg-spring bg-white/20 border border-white/25 text-white py-2 rounded-xl shadow-sm cursor-pointer">
                     <i class="fa-solid fa-video mr-1.5"></i> Video (MP4)
                 </button>
-                <button onclick="filterFormats('audio')" id="subtab-audio" class="text-gray-300 hover:text-white py-2 rounded-xl transition">
+                <button onclick="filterFormats('audio')" id="subtab-audio" class="lg-spring text-gray-300 hover:text-white py-2 rounded-xl cursor-pointer">
                     <i class="fa-solid fa-music mr-1.5"></i> Âm thanh (MP3/M4A)
                 </button>
             </div>
@@ -246,75 +290,48 @@
         </div>
     </div>
 
-    <!-- Khung CẢ TRANG NHÚN + Vẹt -->
-    <div id="nhun-panel" class="hidden fixed bottom-5 right-5 z-40 w-80 liquid-glass rounded-3xl p-4 text-white">
-        <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-mono text-purple-200">● nhun.js</span>
-            <div class="flex items-center gap-1.5">
-                <button type="button" onclick="toggleNhunState()" id="nhun-toggle-btn" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/80 hover:bg-emerald-500 font-semibold cursor-pointer">
-                    Đang nhún
-                </button>
-                <button type="button" onclick="toggleNhunWidget()" class="text-xs px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer" aria-label="Đóng">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="relative h-44 rounded-2xl overflow-hidden bg-gradient-to-b from-indigo-950 via-purple-900 to-fuchsia-950 border border-white/15 flex flex-col justify-between p-3">
-            <div class="text-center">
-                <span class="inline-block bg-rose-600/90 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow">
-                    CẢ TRANG NHÚN!
-                </span>
-            </div>
-
-            <div class="flex items-end justify-around px-2">
-                <!-- Loa trái -->
-                <div class="speaker-cone w-10 h-14 rounded-lg bg-zinc-900/90 border border-white/20 flex flex-col items-center justify-center gap-1.5">
-                    <div class="w-4 h-4 rounded-full border-2 border-purple-300 bg-zinc-800"></div>
-                    <div class="w-6 h-6 rounded-full border-2 border-purple-300 bg-zinc-800"></div>
-                </div>
-
-                <!-- Con vẹt xanh -->
-                <div id="vet" class="nhun bep flex flex-col items-center select-none" aria-label="Vẹt nhún">
-                    <div class="relative w-12 h-14">
-                        <div class="w-10 h-11 rounded-t-full bg-emerald-400 mx-auto relative shadow">
-                            <div class="w-2.5 h-2.5 rounded-full bg-white absolute top-3 right-2 flex items-center justify-center">
-                                <div class="w-1.5 h-1.5 rounded-full bg-black"></div>
-                            </div>
-                            <div class="w-3 h-2.5 bg-amber-400 rounded-r-md absolute top-4 -right-2"></div>
-                        </div>
-                        <div class="w-11 h-5 bg-emerald-500 rounded-b-2xl mx-auto -mt-1"></div>
-                        <div class="flex justify-center gap-2 mt-0.5">
-                            <div class="w-1.5 h-2.5 bg-amber-400 rounded-b"></div>
-                            <div class="w-1.5 h-2.5 bg-amber-400 rounded-b"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Loa phải -->
-                <div class="speaker-cone w-10 h-14 rounded-lg bg-zinc-900/90 border border-white/20 flex flex-col items-center justify-center gap-1.5">
-                    <div class="w-4 h-4 rounded-full border-2 border-purple-300 bg-zinc-800"></div>
-                    <div class="w-6 h-6 rounded-full border-2 border-purple-300 bg-zinc-800"></div>
-                </div>
-            </div>
-
-            <div class="stage-checker h-4 -mx-3 -mb-3 border-t border-white/15"></div>
-        </div>
-
-        <div class="flex gap-2 mt-3">
-            <button type="button" onclick="applyNhunPreset()" class="flex-1 text-xs py-1.5 rounded-xl bg-white/10 hover:bg-white/20 font-medium cursor-pointer">
-                Kích hoạt .nhun
-            </button>
-            <button type="button" onclick="resetNhunState()" class="text-xs px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 font-medium cursor-pointer">
-                Reset
+    <!-- Trình phát nhạc mini -->
+    <div id="music-panel" class="hidden fixed bottom-5 left-5 z-40 w-80 liquid-glass rounded-3xl p-4 text-white">
+        <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-semibold flex items-center gap-1.5 text-sky-200">
+                <i class="fa-solid fa-headphones"></i> Trình phát nhạc
+            </span>
+            <button type="button" onclick="toggleMusicPlayer()" class="lg-spring text-xs px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer" aria-label="Đóng trình phát nhạc">
+                <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
+
+        <div class="liquid-card rounded-2xl p-3 mb-3">
+            <div id="music-now-title" class="text-sm font-bold text-white truncate">Nhạc nền Bass Loop (128 BPM)</div>
+            <div id="music-now-sub" class="text-[11px] text-gray-300/80">Chế độ: Synth Beat tích hợp sẵn</div>
+        </div>
+
+        <div class="flex items-center gap-2 mb-3">
+            <button type="button" onclick="togglePlayMusic()" id="music-play-btn" class="lg-spring pill-music-btn px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                <i id="music-play-icon" class="fa-solid fa-play"></i>
+                <span id="music-play-text">Phát</span>
+            </button>
+            <div class="flex-1 flex items-center gap-2 text-xs text-gray-200/85">
+                <i class="fa-solid fa-volume-high"></i>
+                <input type="range" id="music-volume" min="0" max="1" step="0.02" value="0.5" oninput="setMusicVolume(this.value)" class="w-full accent-sky-400 cursor-pointer">
+            </div>
+        </div>
+
+        <div class="space-y-2">
+            <input type="text" id="music-url-input" placeholder="Dán link file nhạc (.mp3, .wav, .ogg)..."
+                   class="w-full liquid-input rounded-xl px-3 py-2 text-xs text-white placeholder-gray-300/60 focus:outline-none">
+            <button type="button" onclick="loadCustomAudioUrl()" class="lg-spring w-full py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-semibold cursor-pointer">
+                Phát link nhạc này
+            </button>
+        </div>
+
+        <audio id="audio-player" preload="none" loop></audio>
     </div>
 
     <!-- Modal Donate -->
     <div id="donate-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4" onclick="if(event.target===this) closeDonateModal()">
         <div class="w-full max-w-md liquid-glass rounded-3xl p-6 relative text-white">
-            <button type="button" onclick="closeDonateModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-gray-200 transition cursor-pointer" aria-label="Đóng">
+            <button type="button" onclick="closeDonateModal()" class="lg-spring absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-gray-200 cursor-pointer" aria-label="Đóng">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <div class="flex items-center gap-2.5 mb-2">
@@ -325,11 +342,11 @@
             </div>
             <p class="text-xs text-gray-200/80 mb-4">Cảm ơn bạn đã ủng hộ tool của Devx Code Pro! Bạn có thể điền thông tin/link donate của riêng bạn tại đây.</p>
             <div class="liquid-card rounded-2xl p-4 space-y-2 text-xs text-gray-200/90 mb-4">
-                <div><span class="text-gray-400">Ngân hàng / Ví:</span> <span class="font-semibold text-white">ZaloPay - Phạm Nhật Nguyên</span></div>
-                <div><span class="text-gray-400">Số tài khoản / Tag:</span> <span class="font-semibold text-white">0937787488</span></div>
+                <div><span class="text-gray-400">Ngân hàng / Ví:</span> <span class="font-semibold text-white">Cập nhật thông tin của bạn</span></div>
+                <div><span class="text-gray-400">Số tài khoản / Tag:</span> <span class="font-semibold text-white">0000 0000 0000</span></div>
                 <div><span class="text-gray-400">Lời nhắn:</span> <span class="font-semibold text-white">Donate Devx Code Pro</span></div>
             </div>
-            <button type="button" onclick="closeDonateModal()" class="w-full pill-donate-btn py-2.5 rounded-2xl font-semibold text-sm cursor-pointer">
+            <button type="button" onclick="closeDonateModal()" class="lg-spring w-full pill-donate-btn py-2.5 rounded-2xl font-semibold text-sm cursor-pointer">
                 Đóng lại
             </button>
         </div>
@@ -338,58 +355,158 @@
     <script>
         let currentData = null;
 
-        function handleOkeClick() {
-            hideError();
-            showStatus('OKE! Đã xác nhận.');
-        }
+        // --- CHUYỂN ĐỘNG MACOS LIQUID GLASS (ÁNH SÁNG KHÚC XẠ THEO CHUỘT + PARALLAX MƯỢT) ---
+        let motionEnabled = true;
+        window.addEventListener('pointermove', (e) => {
+            if (!motionEnabled) return;
+            const w = Math.max(window.innerWidth, 1);
+            const h = Math.max(window.innerHeight, 1);
+            const nx = (e.clientX / w) - 0.5;
+            const ny = (e.clientY / h) - 0.5;
 
-        function toggleNhunWidget() {
-            const panel = document.getElementById('nhun-panel');
-            panel.classList.toggle('hidden');
-            if (!panel.classList.contains('hidden')) {
-                applyNhunPreset();
-            }
-        }
+            document.documentElement.style.setProperty('--px', `${(nx * 24).toFixed(1)}px`);
+            document.documentElement.style.setProperty('--py', `${(ny * 18).toFixed(1)}px`);
+            document.documentElement.style.setProperty('--mx', `${((e.clientX / w) * 100).toFixed(1)}%`);
+            document.documentElement.style.setProperty('--my', `${((e.clientY / h) * 100).toFixed(1)}%`);
+        }, { passive: true });
 
-        function applyNhunPreset() {
-            const vet = document.getElementById('vet');
-            if (vet) {
-                vet.classList.add('nhun');
-                vet.classList.add('bep');
+        function toggleParallaxMotion() {
+            motionEnabled = !motionEnabled;
+            document.body.classList.toggle('no-motion', !motionEnabled);
+            if (!motionEnabled) {
+                document.documentElement.style.setProperty('--px', '0px');
+                document.documentElement.style.setProperty('--py', '0px');
+                document.documentElement.style.setProperty('--mx', '50%');
+                document.documentElement.style.setProperty('--my', '50%');
             }
-            document.body.classList.add('nhun');
-            const btn = document.getElementById('nhun-toggle-btn');
-            if (btn) {
-                btn.textContent = 'Đang nhún';
-                btn.className = 'text-xs px-2.5 py-1 rounded-lg bg-emerald-500/80 hover:bg-emerald-500 font-semibold cursor-pointer';
-            }
-        }
-
-        function toggleNhunState() {
-            const vet = document.getElementById('vet');
-            const btn = document.getElementById('nhun-toggle-btn');
-            const active = document.body.classList.toggle('nhun');
-            if (vet) vet.classList.toggle('nhun', active);
-            if (btn) {
-                btn.textContent = active ? 'Đang nhún' : 'Tạm dừng';
-                btn.className = active
-                    ? 'text-xs px-2.5 py-1 rounded-lg bg-emerald-500/80 hover:bg-emerald-500 font-semibold cursor-pointer'
-                    : 'text-xs px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-semibold cursor-pointer';
+            const label = document.getElementById('motion-tab-label');
+            if (label) {
+                label.textContent = motionEnabled ? 'Liquid Glass: Bật' : 'Liquid Glass: Tắt';
             }
         }
 
-        function resetNhunState() {
-            const vet = document.getElementById('vet');
-            document.body.classList.remove('nhun');
-            if (vet) {
-                vet.classList.remove('nhun');
-                vet.classList.remove('bep');
+        // --- TRÌNH PHÁT NHẠC (Hỗ trợ link audio trực tiếp + Synth beat dự phòng) ---
+        let isMusicPlaying = false;
+        let usingCustomAudio = false;
+        let synthTimer = null;
+        let audioCtx = null;
+        let stepIndex = 0;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
             }
-            const btn = document.getElementById('nhun-toggle-btn');
-            if (btn) {
-                btn.textContent = 'Bật nhún';
-                btn.className = 'text-xs px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-semibold cursor-pointer';
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
             }
+            return audioCtx;
+        }
+
+        function playSynthStep() {
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const vol = parseFloat(document.getElementById('music-volume').value || '0.5');
+            if (vol <= 0) return;
+
+            const freqs = [110, 110, 146.83, 164.81, 110, 110, 196.0, 164.81];
+            const freq = freqs[stepIndex % freqs.length];
+            stepIndex++;
+
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(Math.max(0.002, vol * 0.22), now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.22);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.24);
+        }
+
+        function updateMusicUi() {
+            const icon = document.getElementById('music-play-icon');
+            const text = document.getElementById('music-play-text');
+            const tabLabel = document.getElementById('music-tab-label');
+            if (isMusicPlaying) {
+                icon.className = 'fa-solid fa-pause';
+                text.textContent = 'Tạm dừng';
+                tabLabel.textContent = 'Đang phát';
+            } else {
+                icon.className = 'fa-solid fa-play';
+                text.textContent = 'Phát';
+                tabLabel.textContent = 'Phát nhạc';
+            }
+        }
+
+        function toggleMusicPlayer() {
+            document.getElementById('music-panel').classList.toggle('hidden');
+        }
+
+        async function togglePlayMusic() {
+            const audioEl = document.getElementById('audio-player');
+            if (isMusicPlaying) {
+                isMusicPlaying = false;
+                clearInterval(synthTimer);
+                synthTimer = null;
+                if (usingCustomAudio) audioEl.pause();
+                updateMusicUi();
+                return;
+            }
+
+            if (usingCustomAudio && audioEl.src) {
+                try {
+                    audioEl.volume = parseFloat(document.getElementById('music-volume').value || '0.5');
+                    await audioEl.play();
+                    isMusicPlaying = true;
+                    updateMusicUi();
+                    return;
+                } catch (e) {
+                    showError('Không phát được link nhạc này: ' + e.message);
+                }
+            }
+
+            usingCustomAudio = false;
+            document.getElementById('music-now-title').textContent = 'Nhạc nền Bass Loop (128 BPM)';
+            document.getElementById('music-now-sub').textContent = 'Chế độ: Synth Beat tích hợp sẵn';
+            playSynthStep();
+            synthTimer = setInterval(playSynthStep, 240);
+            isMusicPlaying = true;
+            updateMusicUi();
+        }
+
+        async function loadCustomAudioUrl() {
+            const rawUrl = document.getElementById('music-url-input').value.trim();
+            if (!rawUrl) return;
+            const audioEl = document.getElementById('audio-player');
+
+            clearInterval(synthTimer);
+            synthTimer = null;
+            usingCustomAudio = true;
+            audioEl.src = rawUrl;
+            audioEl.volume = parseFloat(document.getElementById('music-volume').value || '0.5');
+            document.getElementById('music-now-title').textContent = rawUrl.split('/').pop() || 'Nhạc từ liên kết';
+            document.getElementById('music-now-sub').textContent = 'Chế độ: Liên kết âm thanh trực tiếp';
+
+            try {
+                await audioEl.play();
+                isMusicPlaying = true;
+                updateMusicUi();
+            } catch (err) {
+                isMusicPlaying = false;
+                updateMusicUi();
+                showError('Không thể phát trực tiếp liên kết này (kiểm tra link .mp3/.wav hoặc CORS): ' + err.message);
+            }
+        }
+
+        function setMusicVolume(val) {
+            const audioEl = document.getElementById('audio-player');
+            audioEl.volume = parseFloat(val || '0.5');
         }
 
         function openDonateModal() {
@@ -449,29 +566,29 @@
             const btn = document.getElementById('fetch-btn');
 
             ['youtube', 'tiktok', 'soundcloud', 'spotify'].forEach(p => {
-                document.getElementById(`tab-${p}`).className = 'text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition';
+                document.getElementById(`tab-${p}`).className = 'lg-spring text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer';
             });
 
             if (platform === 'youtube') {
-                document.getElementById('tab-youtube').className = 'tab-active-yt px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition';
+                document.getElementById('tab-youtube').className = 'lg-spring tab-active-yt px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer';
                 input.placeholder = 'Dán liên kết YouTube, Shorts hoặc YouTube Music...';
                 icon.className = 'fa-brands fa-youtube text-red-400 text-lg mr-3';
-                btn.className = 'tab-active-yt hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 transition shrink-0';
+                btn.className = 'lg-spring tab-active-yt hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 shrink-0 cursor-pointer';
             } else if (platform === 'tiktok') {
-                document.getElementById('tab-tiktok').className = 'tab-active-tt px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition';
+                document.getElementById('tab-tiktok').className = 'lg-spring tab-active-tt px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer';
                 input.placeholder = 'Dán liên kết video hoặc nhạc TikTok (vt.tiktok.com, tiktok.com)...';
                 icon.className = 'fa-brands fa-tiktok text-pink-400 text-lg mr-3';
-                btn.className = 'tab-active-tt hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 transition shrink-0';
+                btn.className = 'lg-spring tab-active-tt hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 shrink-0 cursor-pointer';
             } else if (platform === 'soundcloud') {
-                document.getElementById('tab-soundcloud').className = 'tab-active-sc px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition';
+                document.getElementById('tab-soundcloud').className = 'lg-spring tab-active-sc px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer';
                 input.placeholder = 'Nhập liên kết bài hát hoặc playlist SoundCloud...';
                 icon.className = 'fa-brands fa-soundcloud text-orange-400 text-lg mr-3';
-                btn.className = 'tab-active-sc hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 transition shrink-0';
+                btn.className = 'lg-spring tab-active-sc hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 shrink-0 cursor-pointer';
             } else if (platform === 'spotify') {
-                document.getElementById('tab-spotify').className = 'tab-active-sp px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition';
+                document.getElementById('tab-spotify').className = 'lg-spring tab-active-sp px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer';
                 input.placeholder = 'https://open.spotify.com/track/...';
                 icon.className = 'fa-brands fa-spotify text-green-400 text-lg mr-3';
-                btn.className = 'tab-active-sp hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 transition shrink-0';
+                btn.className = 'lg-spring tab-active-sp hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 shrink-0 cursor-pointer';
             }
         }
 
@@ -577,11 +694,11 @@
 
         function filterFormats(type) {
             document.getElementById('subtab-video').className = type === 'video'
-                ? 'bg-white/20 border border-white/25 text-white py-2 rounded-xl transition shadow-sm'
-                : 'text-gray-300 hover:text-white py-2 rounded-xl transition';
+                ? 'lg-spring bg-white/20 border border-white/25 text-white py-2 rounded-xl shadow-sm cursor-pointer'
+                : 'lg-spring text-gray-300 hover:text-white py-2 rounded-xl cursor-pointer';
             document.getElementById('subtab-audio').className = type === 'audio'
-                ? 'bg-white/20 border border-white/25 text-white py-2 rounded-xl transition shadow-sm'
-                : 'text-gray-300 hover:text-white py-2 rounded-xl transition';
+                ? 'lg-spring bg-white/20 border border-white/25 text-white py-2 rounded-xl shadow-sm cursor-pointer'
+                : 'lg-spring text-gray-300 hover:text-white py-2 rounded-xl cursor-pointer';
 
             const container = document.getElementById('formats-container');
             container.replaceChildren();
@@ -623,7 +740,7 @@
 
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `${btnStyle} hover:brightness-110 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 transition shrink-0 cursor-pointer`;
+                btn.className = `lg-spring ${btnStyle} hover:brightness-110 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 shrink-0 cursor-pointer`;
                 btn.innerHTML = '<i class="fa-solid fa-download"></i> Tải về';
                 btn.addEventListener('click', () => triggerDownload(downloadUrl, `${currentData.title || 'download'}`));
 
