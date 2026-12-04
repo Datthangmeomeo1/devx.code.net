@@ -1,0 +1,6 @@
+__pycache__/
+downloads/
+ffmpeg/
+dist/
+build/
+*.spec
