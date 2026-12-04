@@ -93,6 +93,23 @@
             box-shadow: 0 4px 15px rgba(22, 163, 74, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
             color: #fff;
         }
+        /* Nút pill gradient kiểu ảnh mẫu */
+        .pill-donate-btn {
+            background: linear-gradient(95deg, rgba(216, 91, 154, 0.92) 0%, rgba(155, 107, 199, 0.92) 50%, rgba(42, 183, 202, 0.92) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow:
+                0 4px 18px rgba(42, 183, 202, 0.38),
+                0 0 14px rgba(216, 91, 154, 0.32),
+                inset 0 1px 1px rgba(255, 255, 255, 0.55);
+            color: #ffffff;
+        }
+        .pill-donate-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+        .pill-donate-btn:active {
+            transform: scale(0.97);
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center py-10 px-4">
@@ -105,18 +122,21 @@
         <p class="text-gray-200/90 text-xs md:text-sm">Tải Video MP4 2K/1080p, TikTok Không Logo &amp; Nhạc MP3 320kbps</p>
     </div>
 
-    <div class="flex flex-wrap justify-center gap-2 liquid-pill p-1.5 rounded-2xl mb-6">
-        <button onclick="setPlatform('youtube')" id="tab-youtube" class="tab-active-yt px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition">
+    <div class="flex flex-wrap justify-center gap-2 liquid-pill p-1.5 rounded-full mb-6">
+        <button onclick="setPlatform('youtube')" id="tab-youtube" class="tab-active-yt px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition">
             <i class="fa-brands fa-youtube"></i> YouTube
         </button>
-        <button onclick="setPlatform('tiktok')" id="tab-tiktok" class="text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition">
+        <button onclick="setPlatform('tiktok')" id="tab-tiktok" class="text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition">
             <i class="fa-brands fa-tiktok"></i> TikTok
         </button>
-        <button onclick="setPlatform('soundcloud')" id="tab-soundcloud" class="text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition">
+        <button onclick="setPlatform('soundcloud')" id="tab-soundcloud" class="text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition">
             <i class="fa-brands fa-soundcloud"></i> SoundCloud
         </button>
-        <button onclick="setPlatform('spotify')" id="tab-spotify" class="text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition">
+        <button onclick="setPlatform('spotify')" id="tab-spotify" class="text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition">
             <i class="fa-brands fa-spotify"></i> Spotify
+        </button>
+        <button type="button" onclick="openDonateModal()" id="tab-donate" class="pill-donate-btn px-4 md:px-5 py-2 rounded-full font-semibold text-sm flex items-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-heart"></i> Ok ty please donate please
         </button>
     </div>
 
@@ -171,8 +191,44 @@
         </div>
     </div>
 
+    <!-- Modal Donate -->
+    <div id="donate-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4" onclick="if(event.target===this) closeDonateModal()">
+        <div class="w-full max-w-md liquid-glass rounded-3xl p-6 relative text-white">
+            <button type="button" onclick="closeDonateModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-gray-200 transition cursor-pointer" aria-label="Đóng">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="flex items-center gap-2.5 mb-2">
+                <span class="pill-donate-btn w-9 h-9 rounded-full flex items-center justify-center text-sm">
+                    <i class="fa-solid fa-heart"></i>
+                </span>
+                <h3 class="text-lg font-bold">Ok ty please donate please</h3>
+            </div>
+            <p class="text-xs text-gray-200/80 mb-4">Cảm ơn bạn đã ủng hộ tool của Devx Code Pro! Bạn có thể điền thông tin/link donate của riêng bạn tại đây.</p>
+            <div class="liquid-card rounded-2xl p-4 space-y-2 text-xs text-gray-200/90 mb-4">
+                <div><span class="text-gray-400">Ngân hàng / Ví:</span> <span class="font-semibold text-white">Cập nhật thông tin của bạn</span></div>
+                <div><span class="text-gray-400">Số tài khoản / Tag:</span> <span class="font-semibold text-white">0000 0000 0000</span></div>
+                <div><span class="text-gray-400">Lời nhắn:</span> <span class="font-semibold text-white">Donate Devx Code Pro</span></div>
+            </div>
+            <button type="button" onclick="closeDonateModal()" class="w-full pill-donate-btn py-2.5 rounded-2xl font-semibold text-sm cursor-pointer">
+                Đóng lại
+            </button>
+        </div>
+    </div>
+
     <script>
         let currentData = null;
+
+        function openDonateModal() {
+            document.getElementById('donate-modal').classList.remove('hidden');
+        }
+
+        function closeDonateModal() {
+            document.getElementById('donate-modal').classList.add('hidden');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeDonateModal();
+        });
 
         function getDefaultApiBase() {
             const params = new URLSearchParams(window.location.search);
@@ -219,26 +275,26 @@
             const btn = document.getElementById('fetch-btn');
 
             ['youtube', 'tiktok', 'soundcloud', 'spotify'].forEach(p => {
-                document.getElementById(`tab-${p}`).className = 'text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition';
+                document.getElementById(`tab-${p}`).className = 'text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition';
             });
 
             if (platform === 'youtube') {
-                document.getElementById('tab-youtube').className = 'tab-active-yt px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition';
+                document.getElementById('tab-youtube').className = 'tab-active-yt px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition';
                 input.placeholder = 'Dán liên kết YouTube, Shorts hoặc YouTube Music...';
                 icon.className = 'fa-brands fa-youtube text-red-400 text-lg mr-3';
                 btn.className = 'tab-active-yt hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 transition shrink-0';
             } else if (platform === 'tiktok') {
-                document.getElementById('tab-tiktok').className = 'tab-active-tt px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition';
+                document.getElementById('tab-tiktok').className = 'tab-active-tt px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition';
                 input.placeholder = 'Dán liên kết video hoặc nhạc TikTok (vt.tiktok.com, tiktok.com)...';
                 icon.className = 'fa-brands fa-tiktok text-pink-400 text-lg mr-3';
                 btn.className = 'tab-active-tt hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 transition shrink-0';
             } else if (platform === 'soundcloud') {
-                document.getElementById('tab-soundcloud').className = 'tab-active-sc px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition';
+                document.getElementById('tab-soundcloud').className = 'tab-active-sc px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition';
                 input.placeholder = 'Nhập liên kết bài hát hoặc playlist SoundCloud...';
                 icon.className = 'fa-brands fa-soundcloud text-orange-400 text-lg mr-3';
                 btn.className = 'tab-active-sc hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 transition shrink-0';
             } else if (platform === 'spotify') {
-                document.getElementById('tab-spotify').className = 'tab-active-sp px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition';
+                document.getElementById('tab-spotify').className = 'tab-active-sp px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 transition';
                 input.placeholder = 'https://open.spotify.com/track/...';
                 icon.className = 'fa-brands fa-spotify text-green-400 text-lg mr-3';
                 btn.className = 'tab-active-sp hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 transition shrink-0';
