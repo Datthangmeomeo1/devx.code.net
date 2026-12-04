@@ -16,6 +16,7 @@
             background-attachment: fixed;
             color: #f3f4f6;
             font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            transform-origin: center bottom;
         }
         .bg-backdrop {
             position: fixed;
@@ -93,7 +94,6 @@
             box-shadow: 0 4px 15px rgba(22, 163, 74, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
             color: #fff;
         }
-        /* Nút pill gradient kiểu ảnh mẫu */
         .pill-donate-btn {
             background: linear-gradient(95deg, rgba(216, 91, 154, 0.92) 0%, rgba(155, 107, 199, 0.92) 50%, rgba(42, 183, 202, 0.92) 100%);
             border: 1px solid rgba(255, 255, 255, 0.45);
@@ -109,6 +109,55 @@
         }
         .pill-donate-btn:active {
             transform: scale(0.97);
+        }
+        .pill-oke-btn {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(6, 182, 212, 0.9));
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            color: #ffffff;
+        }
+        .pill-oke-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+        .pill-oke-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* --- HIỆU ỨNG CẢ TRANG NHÚN + VẸT NHÚN NHẢY --- */
+        @keyframes pageBounce {
+            0%, 100% { transform: translateY(0) scale(1, 1); }
+            25% { transform: translateY(-8px) scale(1.01, 0.99); }
+            50% { transform: translateY(2px) scale(0.995, 1.01); }
+            75% { transform: translateY(-5px) scale(1.005, 0.995); }
+        }
+        @keyframes parrotHop {
+            0%, 100% { transform: translateY(0) rotate(0deg) scaleX(1); }
+            25% { transform: translateY(-14px) rotate(-6deg) scaleX(1.03); }
+            50% { transform: translateY(2px) rotate(0deg) scaleX(0.97); }
+            75% { transform: translateY(-12px) rotate(6deg) scaleX(1.03); }
+        }
+        @keyframes speakerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        body.nhun {
+            animation: pageBounce 0.48s ease-in-out infinite;
+        }
+        #vet.nhun {
+            animation: parrotHop 0.48s ease-in-out infinite;
+        }
+        #vet.bep .speaker-cone {
+            animation: speakerPulse 0.24s ease-in-out infinite;
+        }
+        .stage-checker {
+            background-image:
+                linear-gradient(45deg, rgba(139, 92, 246, 0.45) 25%, transparent 25%),
+                linear-gradient(-45deg, rgba(139, 92, 246, 0.45) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, rgba(139, 92, 246, 0.45) 75%),
+                linear-gradient(-45deg, transparent 75%, rgba(139, 92, 246, 0.45) 75%);
+            background-size: 24px 24px;
+            background-position: 0 0, 0 12px, 12px -12px, -12px 0;
         }
     </style>
 </head>
@@ -137,6 +186,12 @@
         </button>
         <button type="button" onclick="openDonateModal()" id="tab-donate" class="pill-donate-btn px-4 md:px-5 py-2 rounded-full font-semibold text-sm flex items-center gap-2 transition cursor-pointer">
             <i class="fa-solid fa-heart"></i> Ok ty please donate please
+        </button>
+        <button type="button" onclick="toggleNhunWidget()" id="tab-nhun" class="bg-purple-600/80 hover:bg-purple-500 border border-white/30 text-white px-4 py-2 rounded-full font-semibold text-sm flex items-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-crow"></i> CẢ TRANG NHÚN!
+        </button>
+        <button type="button" onclick="handleOkeClick()" id="tab-oke" class="pill-oke-btn px-4 py-2 rounded-full font-semibold text-sm flex items-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-check"></i> OKE
         </button>
     </div>
 
@@ -191,6 +246,71 @@
         </div>
     </div>
 
+    <!-- Khung CẢ TRANG NHÚN + Vẹt -->
+    <div id="nhun-panel" class="hidden fixed bottom-5 right-5 z-40 w-80 liquid-glass rounded-3xl p-4 text-white">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono text-purple-200">● nhun.js</span>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="toggleNhunState()" id="nhun-toggle-btn" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/80 hover:bg-emerald-500 font-semibold cursor-pointer">
+                    Đang nhún
+                </button>
+                <button type="button" onclick="toggleNhunWidget()" class="text-xs px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="relative h-44 rounded-2xl overflow-hidden bg-gradient-to-b from-indigo-950 via-purple-900 to-fuchsia-950 border border-white/15 flex flex-col justify-between p-3">
+            <div class="text-center">
+                <span class="inline-block bg-rose-600/90 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow">
+                    CẢ TRANG NHÚN!
+                </span>
+            </div>
+
+            <div class="flex items-end justify-around px-2">
+                <!-- Loa trái -->
+                <div class="speaker-cone w-10 h-14 rounded-lg bg-zinc-900/90 border border-white/20 flex flex-col items-center justify-center gap-1.5">
+                    <div class="w-4 h-4 rounded-full border-2 border-purple-300 bg-zinc-800"></div>
+                    <div class="w-6 h-6 rounded-full border-2 border-purple-300 bg-zinc-800"></div>
+                </div>
+
+                <!-- Con vẹt xanh -->
+                <div id="vet" class="nhun bep flex flex-col items-center select-none" aria-label="Vẹt nhún">
+                    <div class="relative w-12 h-14">
+                        <div class="w-10 h-11 rounded-t-full bg-emerald-400 mx-auto relative shadow">
+                            <div class="w-2.5 h-2.5 rounded-full bg-white absolute top-3 right-2 flex items-center justify-center">
+                                <div class="w-1.5 h-1.5 rounded-full bg-black"></div>
+                            </div>
+                            <div class="w-3 h-2.5 bg-amber-400 rounded-r-md absolute top-4 -right-2"></div>
+                        </div>
+                        <div class="w-11 h-5 bg-emerald-500 rounded-b-2xl mx-auto -mt-1"></div>
+                        <div class="flex justify-center gap-2 mt-0.5">
+                            <div class="w-1.5 h-2.5 bg-amber-400 rounded-b"></div>
+                            <div class="w-1.5 h-2.5 bg-amber-400 rounded-b"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loa phải -->
+                <div class="speaker-cone w-10 h-14 rounded-lg bg-zinc-900/90 border border-white/20 flex flex-col items-center justify-center gap-1.5">
+                    <div class="w-4 h-4 rounded-full border-2 border-purple-300 bg-zinc-800"></div>
+                    <div class="w-6 h-6 rounded-full border-2 border-purple-300 bg-zinc-800"></div>
+                </div>
+            </div>
+
+            <div class="stage-checker h-4 -mx-3 -mb-3 border-t border-white/15"></div>
+        </div>
+
+        <div class="flex gap-2 mt-3">
+            <button type="button" onclick="applyNhunPreset()" class="flex-1 text-xs py-1.5 rounded-xl bg-white/10 hover:bg-white/20 font-medium cursor-pointer">
+                Kích hoạt .nhun
+            </button>
+            <button type="button" onclick="resetNhunState()" class="text-xs px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 font-medium cursor-pointer">
+                Reset
+            </button>
+        </div>
+    </div>
+
     <!-- Modal Donate -->
     <div id="donate-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4" onclick="if(event.target===this) closeDonateModal()">
         <div class="w-full max-w-md liquid-glass rounded-3xl p-6 relative text-white">
@@ -205,7 +325,7 @@
             </div>
             <p class="text-xs text-gray-200/80 mb-4">Cảm ơn bạn đã ủng hộ tool của Devx Code Pro! Bạn có thể điền thông tin/link donate của riêng bạn tại đây.</p>
             <div class="liquid-card rounded-2xl p-4 space-y-2 text-xs text-gray-200/90 mb-4">
-                <div><span class="text-gray-400">Ngân hàng / Ví:</span> <span class="font-semibold text-white">ZaloPay</span></div>
+                <div><span class="text-gray-400">Ngân hàng / Ví:</span> <span class="font-semibold text-white">ZaloPay - Phạm Nhật Nguyên</span></div>
                 <div><span class="text-gray-400">Số tài khoản / Tag:</span> <span class="font-semibold text-white">0937787488</span></div>
                 <div><span class="text-gray-400">Lời nhắn:</span> <span class="font-semibold text-white">Donate Devx Code Pro</span></div>
             </div>
@@ -217,6 +337,60 @@
 
     <script>
         let currentData = null;
+
+        function handleOkeClick() {
+            hideError();
+            showStatus('OKE! Đã xác nhận.');
+        }
+
+        function toggleNhunWidget() {
+            const panel = document.getElementById('nhun-panel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                applyNhunPreset();
+            }
+        }
+
+        function applyNhunPreset() {
+            const vet = document.getElementById('vet');
+            if (vet) {
+                vet.classList.add('nhun');
+                vet.classList.add('bep');
+            }
+            document.body.classList.add('nhun');
+            const btn = document.getElementById('nhun-toggle-btn');
+            if (btn) {
+                btn.textContent = 'Đang nhún';
+                btn.className = 'text-xs px-2.5 py-1 rounded-lg bg-emerald-500/80 hover:bg-emerald-500 font-semibold cursor-pointer';
+            }
+        }
+
+        function toggleNhunState() {
+            const vet = document.getElementById('vet');
+            const btn = document.getElementById('nhun-toggle-btn');
+            const active = document.body.classList.toggle('nhun');
+            if (vet) vet.classList.toggle('nhun', active);
+            if (btn) {
+                btn.textContent = active ? 'Đang nhún' : 'Tạm dừng';
+                btn.className = active
+                    ? 'text-xs px-2.5 py-1 rounded-lg bg-emerald-500/80 hover:bg-emerald-500 font-semibold cursor-pointer'
+                    : 'text-xs px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-semibold cursor-pointer';
+            }
+        }
+
+        function resetNhunState() {
+            const vet = document.getElementById('vet');
+            document.body.classList.remove('nhun');
+            if (vet) {
+                vet.classList.remove('nhun');
+                vet.classList.remove('bep');
+            }
+            const btn = document.getElementById('nhun-toggle-btn');
+            if (btn) {
+                btn.textContent = 'Bật nhún';
+                btn.className = 'text-xs px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-semibold cursor-pointer';
+            }
+        }
 
         function openDonateModal() {
             document.getElementById('donate-modal').classList.remove('hidden');
