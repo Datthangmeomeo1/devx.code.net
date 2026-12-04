@@ -37,15 +37,49 @@
             transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .motion-layer {
-            transform: translate3d(calc(var(--px) * 0.22), calc(var(--py) * 0.22), 0);
+            transform: translate3d(calc(var(--px) * 0.2), calc(var(--py) * 0.2), 0);
             transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        body.no-motion .bg-backdrop,
-        body.no-motion .motion-layer {
-            transform: none !important;
+
+        /* --- WINGLASS MOTION: BREATHE + DOCK MAGNIFY + SPRING (AUTO ON) --- */
+        @keyframes winglassEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        @keyframes winglassBreathe {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+        @keyframes pillBreathe {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.03);
+            }
         }
 
-        /* --- MACOS LIQUID GLASS SURFACE + KHÚC XẠ ÁNH SÁNG THEO CHUỘT --- */
+        .winglass-enter {
+            animation: winglassEnter 0.65s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+        }
+        .winglass-breathe {
+            animation: winglassBreathe 4.2s ease-in-out infinite;
+        }
+        .winglass-pill-breathe:hover {
+            animation: pillBreathe 1.4s ease-in-out infinite;
+        }
+
+        /* --- MACOS / WINGLASS LIQUID GLASS SURFACE --- */
         .liquid-glass {
             position: relative;
             overflow: hidden;
@@ -71,9 +105,6 @@
             opacity: 0.9;
             transition: opacity 0.25s ease;
         }
-        body.no-motion .liquid-glass::before {
-            display: none;
-        }
 
         .liquid-pill {
             position: relative;
@@ -94,29 +125,22 @@
             background: radial-gradient(260px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.24), transparent 70%);
             pointer-events: none;
         }
-        body.no-motion .liquid-pill::before {
-            display: none;
-        }
 
-        /* Nút / tab đàn hồi kiểu Liquid Glass */
+        /* Dock Magnify + Spring kiểu WinGlass */
         .lg-spring {
+            transform-origin: center bottom;
             transition:
-                transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+                transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
                 filter 0.22s ease,
                 box-shadow 0.28s ease,
                 background 0.25s ease;
         }
         .lg-spring:hover {
-            transform: translateY(-1.5px) scale(1.025);
+            transform: translateY(-5px) scale(1.1);
         }
         .lg-spring:active {
-            transform: scale(0.95);
-            transition-duration: 0.12s;
-        }
-        body.no-motion .lg-spring,
-        body.no-motion .lg-spring:hover,
-        body.no-motion .lg-spring:active {
-            transform: none !important;
+            transform: translateY(-1px) scale(0.94);
+            transition-duration: 0.1s;
         }
 
         .liquid-input {
@@ -143,7 +167,7 @@
         .liquid-card:hover {
             background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
             border-color: rgba(255, 255, 255, 0.38);
-            transform: translateY(-2px) scale(1.01);
+            transform: translateY(-2px) scale(1.015);
         }
         .liquid-card:active {
             transform: scale(0.985);
@@ -185,61 +209,37 @@
         .pill-donate-btn:hover {
             filter: brightness(1.08);
         }
-        .pill-music-btn {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.92), rgba(14, 165, 233, 0.92));
-            border: 1px solid rgba(255, 255, 255, 0.48);
-            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.38), inset 0 1.5px 1px rgba(255, 255, 255, 0.58);
-            color: #ffffff;
-        }
-        .pill-music-btn:hover {
-            filter: brightness(1.08);
-        }
-        .pill-motion-btn {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(234, 88, 12, 0.92));
-            border: 1px solid rgba(255, 255, 255, 0.48);
-            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35), inset 0 1.5px 1px rgba(255, 255, 255, 0.58);
-            color: #ffffff;
-        }
-        .pill-motion-btn:hover {
-            filter: brightness(1.08);
-        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center py-10 px-4">
     <div class="bg-backdrop"></div>
 
-    <div class="motion-layer text-center mb-8 px-6 py-3 rounded-2xl liquid-pill">
+    <div class="motion-layer winglass-enter winglass-breathe text-center mb-8 px-6 py-3 rounded-2xl liquid-pill">
         <h1 class="text-3xl md:text-4xl font-bold mb-1 tracking-tight drop-shadow">
             <span class="text-red-400">Devx Code</span><span class="text-white"> Pro</span>
         </h1>
         <p class="text-gray-200/90 text-xs md:text-sm">Tải Video MP4 2K/1080p, TikTok Không Logo &amp; Nhạc MP3 320kbps</p>
     </div>
 
-    <div class="motion-layer flex flex-wrap justify-center gap-2 liquid-pill p-1.5 rounded-full mb-6">
-        <button onclick="setPlatform('youtube')" id="tab-youtube" class="lg-spring tab-active-yt px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
+    <div class="motion-layer winglass-enter flex flex-wrap justify-center gap-2 liquid-pill p-1.5 rounded-full mb-6" style="animation-delay: 0.08s;">
+        <button onclick="setPlatform('youtube')" id="tab-youtube" class="lg-spring winglass-pill-breathe tab-active-yt px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
             <i class="fa-brands fa-youtube"></i> YouTube
         </button>
-        <button onclick="setPlatform('tiktok')" id="tab-tiktok" class="lg-spring text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
+        <button onclick="setPlatform('tiktok')" id="tab-tiktok" class="lg-spring winglass-pill-breathe text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
             <i class="fa-brands fa-tiktok"></i> TikTok
         </button>
-        <button onclick="setPlatform('soundcloud')" id="tab-soundcloud" class="lg-spring text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
+        <button onclick="setPlatform('soundcloud')" id="tab-soundcloud" class="lg-spring winglass-pill-breathe text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
             <i class="fa-brands fa-soundcloud"></i> SoundCloud
         </button>
-        <button onclick="setPlatform('spotify')" id="tab-spotify" class="lg-spring text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
+        <button onclick="setPlatform('spotify')" id="tab-spotify" class="lg-spring winglass-pill-breathe text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
             <i class="fa-brands fa-spotify"></i> Spotify
         </button>
-        <button type="button" onclick="openDonateModal()" id="tab-donate" class="lg-spring pill-donate-btn px-4 md:px-5 py-2 rounded-full font-semibold text-sm flex items-center gap-2 cursor-pointer">
+        <button type="button" onclick="openDonateModal()" id="tab-donate" class="lg-spring winglass-pill-breathe pill-donate-btn px-4 md:px-5 py-2 rounded-full font-semibold text-sm flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-heart"></i> Ok ty please donate please
-        </button>
-        <button type="button" onclick="toggleMusicPlayer()" id="tab-music" class="lg-spring pill-music-btn px-4 py-2 rounded-full font-semibold text-sm flex items-center gap-2 cursor-pointer">
-            <i class="fa-solid fa-music"></i> <span id="music-tab-label">Phát nhạc</span>
-        </button>
-        <button type="button" onclick="toggleParallaxMotion()" id="tab-motion" class="lg-spring pill-motion-btn px-4 py-2 rounded-full font-semibold text-sm flex items-center gap-2 cursor-pointer">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> <span id="motion-tab-label">Liquid Glass: Bật</span>
         </button>
     </div>
 
-    <div class="motion-layer w-full max-w-3xl liquid-glass p-5 rounded-3xl">
+    <div class="motion-layer winglass-enter winglass-breathe w-full max-w-3xl liquid-glass p-5 rounded-3xl" style="animation-delay: 0.16s;">
         <div class="flex flex-col sm:flex-row gap-3">
             <div class="relative flex-1 flex items-center liquid-input rounded-2xl px-4 py-3">
                 <i id="input-icon" class="fa-brands fa-youtube text-red-400 text-lg mr-3"></i>
@@ -290,42 +290,24 @@
         </div>
     </div>
 
-    <!-- Trình phát nhạc mini -->
-    <div id="music-panel" class="hidden fixed bottom-5 left-5 z-40 w-80 liquid-glass rounded-3xl p-4 text-white">
-        <div class="flex items-center justify-between mb-2.5">
-            <span class="text-xs font-semibold flex items-center gap-1.5 text-sky-200">
-                <i class="fa-solid fa-headphones"></i> Trình phát nhạc
+    <!-- Auto Spotify Playlist Embed -->
+    <div class="motion-layer winglass-enter w-full max-w-3xl liquid-glass p-4 rounded-3xl mt-6" style="animation-delay: 0.24s;">
+        <div class="flex items-center justify-between mb-2.5 px-1">
+            <span class="text-xs font-semibold text-emerald-300 flex items-center gap-2">
+                <i class="fa-brands fa-spotify text-sm"></i> Playlist Nhạc Tự Động (Spotify)
             </span>
-            <button type="button" onclick="toggleMusicPlayer()" class="lg-spring text-xs px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer" aria-label="Đóng trình phát nhạc">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
+            <a href="https://open.spotify.com/playlist/4zuoXIElVDPQ9q3AWoBgip?si=84e0bf4439954898" target="_blank" rel="noopener noreferrer" class="text-[11px] text-gray-200/80 hover:text-white underline">
+                Mở trên Spotify
+            </a>
         </div>
-
-        <div class="liquid-card rounded-2xl p-3 mb-3">
-            <div id="music-now-title" class="text-sm font-bold text-white truncate">Nhạc nền Bass Loop (128 BPM)</div>
-            <div id="music-now-sub" class="text-[11px] text-gray-300/80">Chế độ: Synth Beat tích hợp sẵn</div>
-        </div>
-
-        <div class="flex items-center gap-2 mb-3">
-            <button type="button" onclick="togglePlayMusic()" id="music-play-btn" class="lg-spring pill-music-btn px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                <i id="music-play-icon" class="fa-solid fa-play"></i>
-                <span id="music-play-text">Phát</span>
-            </button>
-            <div class="flex-1 flex items-center gap-2 text-xs text-gray-200/85">
-                <i class="fa-solid fa-volume-high"></i>
-                <input type="range" id="music-volume" min="0" max="1" step="0.02" value="0.5" oninput="setMusicVolume(this.value)" class="w-full accent-sky-400 cursor-pointer">
-            </div>
-        </div>
-
-        <div class="space-y-2">
-            <input type="text" id="music-url-input" placeholder="Dán link file nhạc (.mp3, .wav, .ogg)..."
-                   class="w-full liquid-input rounded-xl px-3 py-2 text-xs text-white placeholder-gray-300/60 focus:outline-none">
-            <button type="button" onclick="loadCustomAudioUrl()" class="lg-spring w-full py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-semibold cursor-pointer">
-                Phát link nhạc này
-            </button>
-        </div>
-
-        <audio id="audio-player" preload="none" loop></audio>
+        <iframe
+            class="w-full h-36 sm:h-40 rounded-2xl border border-white/15"
+            src="https://open.spotify.com/embed/playlist/4zuoXIElVDPQ9q3AWoBgip?utm_source=generator&theme=0"
+            frameBorder="0"
+            allowfullscreen=""
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy">
+        </iframe>
     </div>
 
     <!-- Modal Donate -->
@@ -355,10 +337,8 @@
     <script>
         let currentData = null;
 
-        // --- CHUYỂN ĐỘNG MACOS LIQUID GLASS (ÁNH SÁNG KHÚC XẠ THEO CHUỘT + PARALLAX MƯỢT) ---
-        let motionEnabled = true;
+        // --- WINGLASS LIQUID GLASS MOTION (AUTO ENABLED) ---
         window.addEventListener('pointermove', (e) => {
-            if (!motionEnabled) return;
             const w = Math.max(window.innerWidth, 1);
             const h = Math.max(window.innerHeight, 1);
             const nx = (e.clientX / w) - 0.5;
@@ -369,145 +349,6 @@
             document.documentElement.style.setProperty('--mx', `${((e.clientX / w) * 100).toFixed(1)}%`);
             document.documentElement.style.setProperty('--my', `${((e.clientY / h) * 100).toFixed(1)}%`);
         }, { passive: true });
-
-        function toggleParallaxMotion() {
-            motionEnabled = !motionEnabled;
-            document.body.classList.toggle('no-motion', !motionEnabled);
-            if (!motionEnabled) {
-                document.documentElement.style.setProperty('--px', '0px');
-                document.documentElement.style.setProperty('--py', '0px');
-                document.documentElement.style.setProperty('--mx', '50%');
-                document.documentElement.style.setProperty('--my', '50%');
-            }
-            const label = document.getElementById('motion-tab-label');
-            if (label) {
-                label.textContent = motionEnabled ? 'Liquid Glass: Bật' : 'Liquid Glass: Tắt';
-            }
-        }
-
-        // --- TRÌNH PHÁT NHẠC (Hỗ trợ link audio trực tiếp + Synth beat dự phòng) ---
-        let isMusicPlaying = false;
-        let usingCustomAudio = false;
-        let synthTimer = null;
-        let audioCtx = null;
-        let stepIndex = 0;
-
-        function getAudioContext() {
-            if (!audioCtx) {
-                const Ctx = window.AudioContext || window.webkitAudioContext;
-                if (Ctx) audioCtx = new Ctx();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-            return audioCtx;
-        }
-
-        function playSynthStep() {
-            const ctx = getAudioContext();
-            if (!ctx) return;
-            const vol = parseFloat(document.getElementById('music-volume').value || '0.5');
-            if (vol <= 0) return;
-
-            const freqs = [110, 110, 146.83, 164.81, 110, 110, 196.0, 164.81];
-            const freq = freqs[stepIndex % freqs.length];
-            stepIndex++;
-
-            const now = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, now);
-
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.exponentialRampToValueAtTime(Math.max(0.002, vol * 0.22), now + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.22);
-
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.24);
-        }
-
-        function updateMusicUi() {
-            const icon = document.getElementById('music-play-icon');
-            const text = document.getElementById('music-play-text');
-            const tabLabel = document.getElementById('music-tab-label');
-            if (isMusicPlaying) {
-                icon.className = 'fa-solid fa-pause';
-                text.textContent = 'Tạm dừng';
-                tabLabel.textContent = 'Đang phát';
-            } else {
-                icon.className = 'fa-solid fa-play';
-                text.textContent = 'Phát';
-                tabLabel.textContent = 'Phát nhạc';
-            }
-        }
-
-        function toggleMusicPlayer() {
-            document.getElementById('music-panel').classList.toggle('hidden');
-        }
-
-        async function togglePlayMusic() {
-            const audioEl = document.getElementById('audio-player');
-            if (isMusicPlaying) {
-                isMusicPlaying = false;
-                clearInterval(synthTimer);
-                synthTimer = null;
-                if (usingCustomAudio) audioEl.pause();
-                updateMusicUi();
-                return;
-            }
-
-            if (usingCustomAudio && audioEl.src) {
-                try {
-                    audioEl.volume = parseFloat(document.getElementById('music-volume').value || '0.5');
-                    await audioEl.play();
-                    isMusicPlaying = true;
-                    updateMusicUi();
-                    return;
-                } catch (e) {
-                    showError('Không phát được link nhạc này: ' + e.message);
-                }
-            }
-
-            usingCustomAudio = false;
-            document.getElementById('music-now-title').textContent = 'Nhạc nền Bass Loop (128 BPM)';
-            document.getElementById('music-now-sub').textContent = 'Chế độ: Synth Beat tích hợp sẵn';
-            playSynthStep();
-            synthTimer = setInterval(playSynthStep, 240);
-            isMusicPlaying = true;
-            updateMusicUi();
-        }
-
-        async function loadCustomAudioUrl() {
-            const rawUrl = document.getElementById('music-url-input').value.trim();
-            if (!rawUrl) return;
-            const audioEl = document.getElementById('audio-player');
-
-            clearInterval(synthTimer);
-            synthTimer = null;
-            usingCustomAudio = true;
-            audioEl.src = rawUrl;
-            audioEl.volume = parseFloat(document.getElementById('music-volume').value || '0.5');
-            document.getElementById('music-now-title').textContent = rawUrl.split('/').pop() || 'Nhạc từ liên kết';
-            document.getElementById('music-now-sub').textContent = 'Chế độ: Liên kết âm thanh trực tiếp';
-
-            try {
-                await audioEl.play();
-                isMusicPlaying = true;
-                updateMusicUi();
-            } catch (err) {
-                isMusicPlaying = false;
-                updateMusicUi();
-                showError('Không thể phát trực tiếp liên kết này (kiểm tra link .mp3/.wav hoặc CORS): ' + err.message);
-            }
-        }
-
-        function setMusicVolume(val) {
-            const audioEl = document.getElementById('audio-player');
-            audioEl.volume = parseFloat(val || '0.5');
-        }
 
         function openDonateModal() {
             document.getElementById('donate-modal').classList.remove('hidden');
@@ -566,26 +407,26 @@
             const btn = document.getElementById('fetch-btn');
 
             ['youtube', 'tiktok', 'soundcloud', 'spotify'].forEach(p => {
-                document.getElementById(`tab-${p}`).className = 'lg-spring text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer';
+                document.getElementById(`tab-${p}`).className = 'lg-spring winglass-pill-breathe text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer';
             });
 
             if (platform === 'youtube') {
-                document.getElementById('tab-youtube').className = 'lg-spring tab-active-yt px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer';
+                document.getElementById('tab-youtube').className = 'lg-spring winglass-pill-breathe tab-active-yt px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer';
                 input.placeholder = 'Dán liên kết YouTube, Shorts hoặc YouTube Music...';
                 icon.className = 'fa-brands fa-youtube text-red-400 text-lg mr-3';
                 btn.className = 'lg-spring tab-active-yt hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 shrink-0 cursor-pointer';
             } else if (platform === 'tiktok') {
-                document.getElementById('tab-tiktok').className = 'lg-spring tab-active-tt px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer';
+                document.getElementById('tab-tiktok').className = 'lg-spring winglass-pill-breathe tab-active-tt px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer';
                 input.placeholder = 'Dán liên kết video hoặc nhạc TikTok (vt.tiktok.com, tiktok.com)...';
                 icon.className = 'fa-brands fa-tiktok text-pink-400 text-lg mr-3';
                 btn.className = 'lg-spring tab-active-tt hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 shrink-0 cursor-pointer';
             } else if (platform === 'soundcloud') {
-                document.getElementById('tab-soundcloud').className = 'lg-spring tab-active-sc px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer';
+                document.getElementById('tab-soundcloud').className = 'lg-spring winglass-pill-breathe tab-active-sc px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer';
                 input.placeholder = 'Nhập liên kết bài hát hoặc playlist SoundCloud...';
                 icon.className = 'fa-brands fa-soundcloud text-orange-400 text-lg mr-3';
                 btn.className = 'lg-spring tab-active-sc hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 shrink-0 cursor-pointer';
             } else if (platform === 'spotify') {
-                document.getElementById('tab-spotify').className = 'lg-spring tab-active-sp px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer';
+                document.getElementById('tab-spotify').className = 'lg-spring winglass-pill-breathe tab-active-sp px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer';
                 input.placeholder = 'https://open.spotify.com/track/...';
                 icon.className = 'fa-brands fa-spotify text-green-400 text-lg mr-3';
                 btn.className = 'lg-spring tab-active-sp hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 shrink-0 cursor-pointer';
