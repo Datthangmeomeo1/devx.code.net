@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Devx Code Pro - YT • TikTok • SoundCloud • Spotify</title>
+    <style>
+/* CSS tiện ích thay cho Tailwind CDN (chỉ gồm các class trang này dùng) */
+
+/* ---- Reset ---- */
+*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+html{line-height:1.5;-webkit-text-size-adjust:100%;tab-size:4}
+body{margin:0;line-height:inherit}
+h1,h2,p{margin:0}
+h1,h2{font-size:inherit;font-weight:inherit}
+a{color:inherit;text-decoration:inherit}
+img{display:block;max-width:100%}
+button,input{font-family:inherit;font-size:100%;font-weight:inherit;line-height:inherit;color:inherit;margin:0;padding:0}
+button{background-color:transparent;background-image:none;cursor:pointer;-webkit-appearance:button;appearance:button}
+input::placeholder{opacity:1}
+
+/* ---- Layout ---- */
+.hidden{display:none}
+.flex{display:flex}
+.grid{display:grid}
+.relative{position:relative}
+.flex-col{flex-direction:column}
+.flex-wrap{flex-wrap:wrap}
+.flex-1{flex:1 1 0%}
+.items-center{align-items:center}
+.justify-center{justify-content:center}
+.justify-between{justify-content:space-between}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.min-h-screen{min-height:100vh}
+.w-full{width:100%}
+.max-w-3xl{max-width:48rem}
+.h-36{height:9rem}
+.object-cover{object-fit:cover}
+
+/* ---- Spacing ---- */
+.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}
+.p-1{padding:.25rem}.p-1\.5{padding:.375rem}.p-5{padding:1.25rem}
+.px-2\.5{padding-left:.625rem;padding-right:.625rem}
+.px-3{padding-left:.75rem;padding-right:.75rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-6{padding-left:1.5rem;padding-right:1.5rem}
+.px-7{padding-left:1.75rem;padding-right:1.75rem}
+.py-1{padding-top:.25rem;padding-bottom:.25rem}
+.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}
+.py-2{padding-top:.5rem;padding-bottom:.5rem}
+.py-3{padding-top:.75rem;padding-bottom:.75rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.py-8{padding-top:2rem;padding-bottom:2rem}
+.py-10{padding-top:2.5rem;padding-bottom:2.5rem}
+.pt-6{padding-top:1.5rem}
+.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}
+.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}
+.ml-2{margin-left:.5rem}
+.mr-1{margin-right:.25rem}.mr-1\.5{margin-right:.375rem}.mr-3{margin-right:.75rem}
+.space-y-2\.5>:not([hidden])~:not([hidden]){margin-top:.625rem}
+
+/* ---- Typography ---- */
+.text-xs{font-size:.75rem;line-height:1rem}
+.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-3xl{font-size:1.875rem;line-height:2.25rem}
+.text-center{text-align:center}
+.font-medium{font-weight:500}
+.font-semibold{font-weight:600}
+.font-bold{font-weight:700}
+.tracking-tight{letter-spacing:-.025em}
+.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+.hover\:underline:hover{text-decoration:underline}
+
+/* ---- Màu chữ ---- */
+.text-white{color:#fff}
+.text-white\/90{color:rgba(255,255,255,.9)}
+.text-gray-200\/75{color:rgba(229,231,235,.75)}
+.text-gray-200\/80{color:rgba(229,231,235,.8)}
+.text-gray-200\/85{color:rgba(229,231,235,.85)}
+.text-gray-200\/90{color:rgba(229,231,235,.9)}
+.text-gray-300{color:#d1d5db}
+.text-gray-300\/75{color:rgba(209,213,219,.75)}
+.text-red-200{color:#fecaca}
+.text-red-400{color:#f87171}
+.text-orange-400{color:#fb923c}
+.text-pink-400{color:#f472b6}
+.text-green-400{color:#4ade80}
+.text-emerald-300{color:#6ee7b7}
+.hover\:text-white:hover{color:#fff}
+.placeholder-gray-300\/70::placeholder{color:rgba(209,213,219,.7)}
+
+/* ---- Nền / viền ---- */
+.bg-transparent{background-color:transparent}
+.bg-black\/25{background-color:rgba(0,0,0,.25)}
+.bg-white\/15{background-color:rgba(255,255,255,.15)}
+.bg-white\/20{background-color:rgba(255,255,255,.2)}
+.bg-red-950\/60{background-color:rgba(69,10,10,.6)}
+.hover\:bg-white\/25:hover{background-color:rgba(255,255,255,.25)}
+.border{border-width:1px}
+.border-t{border-top-width:1px}
+.border-white\/15{border-color:rgba(255,255,255,.15)}
+.border-white\/20{border-color:rgba(255,255,255,.2)}
+.border-white\/25{border-color:rgba(255,255,255,.25)}
+.border-red-400\/40{border-color:rgba(248,113,113,.4)}
+.rounded-lg{border-radius:.5rem}
+.rounded-xl{border-radius:.75rem}
+.rounded-2xl{border-radius:1rem}
+.rounded-3xl{border-radius:1.5rem}
+
+/* ---- Hiệu ứng ---- */
+.shadow-sm{box-shadow:0 1px 2px 0 rgba(0,0,0,.05)}
+.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1)}
+.drop-shadow{filter:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}
+.drop-shadow-sm{filter:drop-shadow(0 1px 1px rgba(0,0,0,.05))}
+.hover\:brightness-110:hover{filter:brightness(1.1)}
+.backdrop-blur-md{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}
+.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}
+
+/* ---- Responsive ---- */
+@media (min-width:640px){
+  .sm\:flex-row{flex-direction:row}
+}
+@media (min-width:768px){
+  .md\:flex-row{flex-direction:row}
+  .md\:px-5{padding-left:1.25rem;padding-right:1.25rem}
+  .md\:w-56{width:14rem}
+  .md\:text-sm{font-size:.875rem;line-height:1.25rem}
+  .md\:text-4xl{font-size:2.25rem;line-height:2.5rem}
+}
+
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #0d0f14;
+            background-image: url('hinhnen.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #f3f4f6;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .bg-backdrop {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top, rgba(15, 23, 42, 0.05), rgba(8, 10, 15, 0.30));
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Hiệu ứng Liquid Glass */
+        .liquid-glass {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.10) 100%);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.45),
+                inset 0 1px 1px rgba(255, 255, 255, 0.45),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.12);
+        }
+        .liquid-pill {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+            backdrop-filter: blur(18px) saturate(170%);
+            -webkit-backdrop-filter: blur(18px) saturate(170%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.38);
+        }
+        .liquid-input {
+            background: rgba(15, 18, 26, 0.45);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+            transition: all 0.25s ease;
+        }
+        .liquid-input:focus-within {
+            border-color: rgba(255, 255, 255, 0.48);
+            background: rgba(15, 18, 26, 0.62);
+            box-shadow:
+                inset 0 2px 6px rgba(0, 0, 0, 0.35),
+                0 0 20px rgba(255, 255, 255, 0.12);
+        }
+        .liquid-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            transition: all 0.2s ease;
+        }
+        .liquid-card:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.07));
+            border-color: rgba(255, 255, 255, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .tab-active-yt {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.85), rgba(185, 28, 28, 0.85));
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            color: #fff;
+        }
+        .tab-active-tt {
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.85), rgba(6, 182, 212, 0.85));
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            color: #fff;
+        }
+        .tab-active-sc {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.85), rgba(194, 65, 12, 0.85));
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 4px 15px rgba(234, 88, 12, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            color: #fff;
+        }
+        .tab-active-sp {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.85), rgba(21, 128, 61, 0.85));
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 4px 15px rgba(22, 163, 74, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            color: #fff;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-10 px-4">
+    <div class="bg-backdrop"></div>
+
+    <div class="text-center mb-8 px-6 py-3 rounded-2xl liquid-pill">
+        <h1 class="text-3xl md:text-4xl font-bold mb-1 tracking-tight drop-shadow">
+            <span class="text-red-400">Devx Code</span><span class="text-white"> Pro</span>
+        </h1>
+        <p class="text-gray-200/90 text-xs md:text-sm">Tải Video MP4 2K/1080p, TikTok Không Logo & Nhạc MP3 320kbps</p>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-2 liquid-pill p-1.5 rounded-2xl mb-6">
+        <button onclick="setPlatform('youtube')" id="tab-youtube" class="tab-active-yt px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition">
+            <i class="fa-brands fa-youtube"></i> YouTube
+        </button>
+        <button onclick="setPlatform('tiktok')" id="tab-tiktok" class="text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition">
+            <i class="fa-brands fa-tiktok"></i> TikTok
+        </button>
+        <button onclick="setPlatform('soundcloud')" id="tab-soundcloud" class="text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition">
+            <i class="fa-brands fa-soundcloud"></i> SoundCloud
+        </button>
+        <button onclick="setPlatform('spotify')" id="tab-spotify" class="text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition">
+            <i class="fa-brands fa-spotify"></i> Spotify
+        </button>
+    </div>
+
+    <div class="w-full max-w-3xl liquid-glass p-5 rounded-3xl">
+        <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1 flex items-center liquid-input rounded-2xl px-4 py-3">
+                <i id="input-icon" class="fa-brands fa-youtube text-red-400 text-lg mr-3"></i>
+                <input type="text" id="url-input" placeholder="Dán liên kết YouTube, Shorts hoặc YouTube Music..."
+                       class="bg-transparent w-full text-white placeholder-gray-300/70 focus:outline-none text-sm">
+                <button onclick="pasteClipboard()" class="ml-2 bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition">
+                    <i class="fa-regular fa-clipboard"></i> Dán
+                </button>
+            </div>
+            <button onclick="fetchInfo()" id="fetch-btn" class="tab-active-yt hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-download"></i> Lấy Link
+            </button>
+        </div>
+
+        <div id="loading" class="hidden text-center py-8">
+            <i class="fa-solid fa-circle-notch fa-spin text-3xl text-white mb-2"></i>
+            <p class="text-gray-200/85 text-sm">Đang phân tích dữ liệu từ máy chủ...</p>
+        </div>
+
+        <div id="error-box" class="hidden mt-4 bg-red-950/60 backdrop-blur-md border border-red-400/40 text-red-200 px-4 py-3 rounded-2xl text-sm"></div>
+
+        <div id="result-box" class="hidden mt-6 pt-6 border-t border-white/20">
+            <div class="flex flex-col md:flex-row gap-5 mb-6">
+                <img id="res-thumb" src="" alt="Thumbnail" class="w-full md:w-56 h-36 object-cover rounded-2xl border border-white/25 shadow-lg">
+                <div class="flex-1">
+                    <span id="res-uploader" class="text-xs text-white/90 bg-white/15 border border-white/20 px-2.5 py-1 rounded-lg"></span>
+                    <h2 id="res-title" class="text-lg font-bold text-white mt-2 line-clamp-2 drop-shadow-sm"></h2>
+                    <div class="flex items-center gap-4 mt-3 text-xs text-gray-200/85">
+                        <span><i class="fa-regular fa-clock mr-1"></i> <span id="res-duration"></span></span>
+                        <a id="thumb-download-btn" href="#" target="_blank" class="text-emerald-300 hover:underline">
+                            <i class="fa-regular fa-image mr-1"></i> Tải ảnh Thumbnail
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 bg-black/25 border border-white/15 p-1 rounded-2xl mb-4 text-sm font-medium">
+                <button onclick="filterFormats('video')" id="subtab-video" class="bg-white/20 border border-white/25 text-white py-2 rounded-xl transition shadow-sm">
+                    <i class="fa-solid fa-video mr-1.5"></i> Video (MP4)
+                </button>
+                <button onclick="filterFormats('audio')" id="subtab-audio" class="text-gray-300 hover:text-white py-2 rounded-xl transition">
+                    <i class="fa-solid fa-music mr-1.5"></i> Âm thanh (MP3/M4A)
+                </button>
+            </div>
+
+            <div id="formats-container" class="space-y-2.5"></div>
+        </div>
+    </div>
+
+    <script>
+        // Backend (app.py / DevxCodePro.exe) chạy trên máy bạn
+        const API = 'http://127.0.0.1:5050';
+        let currentData = null;
+
+        function setPlatform(platform) {
+            const input = document.getElementById('url-input');
+            const icon = document.getElementById('input-icon');
+            const btn = document.getElementById('fetch-btn');
+
+            ['youtube', 'tiktok', 'soundcloud', 'spotify'].forEach(p => {
+                document.getElementById(`tab-${p}`).className = 'text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition';
+            });
+
+            if (platform === 'youtube') {
+                document.getElementById('tab-youtube').className = 'tab-active-yt px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition';
+                input.placeholder = 'Dán liên kết YouTube, Shorts hoặc YouTube Music...';
+                icon.className = 'fa-brands fa-youtube text-red-400 text-lg mr-3';
+                btn.className = 'tab-active-yt hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 transition';
+            } else if (platform === 'tiktok') {
+                document.getElementById('tab-tiktok').className = 'tab-active-tt px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition';
+                input.placeholder = 'Dán liên kết video hoặc nhạc TikTok (vt.tiktok.com, tiktok.com)...';
+                icon.className = 'fa-brands fa-tiktok text-pink-400 text-lg mr-3';
+                btn.className = 'tab-active-tt hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 transition';
+            } else if (platform === 'soundcloud') {
+                document.getElementById('tab-soundcloud').className = 'tab-active-sc px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition';
+                input.placeholder = 'Nhập liên kết bài hát hoặc playlist SoundCloud...';
+                icon.className = 'fa-brands fa-soundcloud text-orange-400 text-lg mr-3';
+                btn.className = 'tab-active-sc hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 transition';
+            } else if (platform === 'spotify') {
+                document.getElementById('tab-spotify').className = 'tab-active-sp px-4 md:px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2 transition';
+                input.placeholder = 'https://open.spotify.com/track/...';
+                icon.className = 'fa-brands fa-spotify text-green-400 text-lg mr-3';
+                btn.className = 'tab-active-sp hover:brightness-110 text-white font-semibold px-7 py-3 rounded-2xl flex items-center justify-center gap-2 transition';
+            }
+        }
+
+        async function pasteClipboard() {
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById('url-input').value = text;
+                autoDetectPlatform(text);
+            } catch (err) {
+                alert('Trình duyệt chặn quyền đọc Clipboard, hãy nhấn Ctrl+V để dán.');
+            }
+        }
+
+        function autoDetectPlatform(url) {
+            if (url.includes('tiktok.com')) setPlatform('tiktok');
+            else if (url.includes('soundcloud.com')) setPlatform('soundcloud');
+            else if (url.includes('spotify.com')) setPlatform('spotify');
+            else if (url.includes('youtube.com') || url.includes('youtu.be')) setPlatform('youtube');
+        }
+
+        document.getElementById('url-input').addEventListener('input', (e) => autoDetectPlatform(e.target.value));
+
+        async function fetchInfo() {
+            const url = document.getElementById('url-input').value.trim();
+            if (!url) return;
+
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 25000);
+
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('result-box').classList.add('hidden');
+            document.getElementById('error-box').classList.add('hidden');
+
+            try {
+                const res = await fetch(API + '/api/info', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url }),
+                    signal: controller.signal
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Có lỗi xảy ra');
+
+                currentData = data;
+                document.getElementById('res-thumb').src = data.thumbnail;
+                document.getElementById('thumb-download-btn').href = data.thumbnail;
+                document.getElementById('res-title').innerText = data.title;
+                document.getElementById('res-uploader').innerText = data.uploader || data.platform.toUpperCase();
+                document.getElementById('res-duration').innerText = data.duration || 'N/A';
+
+                if (data.platform === 'soundcloud' || data.platform === 'spotify') {
+                    filterFormats('audio');
+                } else {
+                    filterFormats('video');
+                }
+
+                document.getElementById('result-box').classList.remove('hidden');
+            } catch (err) {
+                const errBox = document.getElementById('error-box');
+                errBox.innerText = err.name === 'AbortError'
+                    ? 'Hết thời gian chờ (25s) khi lấy thông tin link. Kiểm tra kết nối hoặc cập nhật yt-dlp.'
+                    : (err instanceof TypeError
+                        ? 'Không kết nối được máy chủ. Hãy bật DevxCodePro.exe (hoặc python app.py) trên máy rồi thử lại.'
+                        : err.message);
+                errBox.classList.remove('hidden');
+            } finally {
+                clearTimeout(timer);
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+
+        function filterFormats(type) {
+            document.getElementById('subtab-video').className = type === 'video'
+                ? 'bg-white/20 border border-white/25 text-white py-2 rounded-xl transition shadow-sm'
+                : 'text-gray-300 hover:text-white py-2 rounded-xl transition';
+            document.getElementById('subtab-audio').className = type === 'audio'
+                ? 'bg-white/20 border border-white/25 text-white py-2 rounded-xl transition shadow-sm'
+                : 'text-gray-300 hover:text-white py-2 rounded-xl transition';
+
+            const container = document.getElementById('formats-container');
+            container.innerHTML = '';
+            if (!currentData) return;
+
+            const filtered = currentData.formats.filter(f => f.type === type);
+            if (filtered.length === 0) {
+                container.innerHTML = `<p class="text-center text-gray-300/75 text-sm py-4">Nền tảng này không hỗ trợ định dạng ${type.toUpperCase()}.</p>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const downloadUrl = `${API}/api/download?url=${encodeURIComponent(currentData.url)}&format=${encodeURIComponent(item.id)}`;
+                const btnStyle = currentData.platform === 'tiktok'
+                    ? 'tab-active-tt'
+                    : (currentData.platform === 'soundcloud'
+                        ? 'tab-active-sc'
+                        : (currentData.platform === 'spotify' ? 'tab-active-sp' : 'tab-active-yt'));
+                container.innerHTML += `
+                    <div class="flex items-center justify-between liquid-card px-4 py-3 rounded-2xl">
+                        <div>
+                            <div class="font-semibold text-sm text-white">${item.label}</div>
+                            <div class="text-xs text-gray-200/75">${item.desc || 'Tự động ghép chất lượng cao nhất'}</div>
+                        </div>
+                        <a href="${downloadUrl}" class="${btnStyle} hover:brightness-110 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-download"></i> Tải về
+                        </a>
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
