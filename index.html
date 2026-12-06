@@ -361,6 +361,67 @@
     <script>
         let currentData = null;
 
+        // --- CLIENT ANTI-FLOOD / COOLDOWN / CONCURRENCY GUARD ---
+        const FETCH_COOLDOWN_MS = 2000;
+        const DOWNLOAD_COOLDOWN_MS = 3500;
+        const MAX_CONCURRENT_DOWNLOADS = 2;
+
+        let isFetchingInfo = false;
+        let lastFetchAt = 0;
+        let lastDownloadAt = 0;
+        let activeDownloads = 0;
+        let cooldownTimerId = null;
+        const ALLOWED_DOMAINS = [
+            'youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be',
+            'tiktok.com', 'www.tiktok.com', 'm.tiktok.com', 'vm.tiktok.com', 'vt.tiktok.com',
+            'soundcloud.com', 'www.soundcloud.com', 'm.soundcloud.com', 'on.soundcloud.com',
+            'open.spotify.com'
+        ];
+
+        function isSupportedMediaUrl(raw) {
+            try {
+                const parsed = new URL(raw);
+                if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+                const host = parsed.hostname.toLowerCase().replace(/\.+$/, '');
+                return ALLOWED_DOMAINS.some(d => host === d || host.endsWith('.' + d));
+            } catch {
+                return false;
+            }
+        }
+
+        function setFetchButtonState(locked, labelText) {
+            const btn = document.getElementById('fetch-btn');
+            if (!btn) return;
+            btn.disabled = locked;
+            btn.classList.toggle('opacity-60', locked);
+            btn.classList.toggle('pointer-events-none', locked);
+            if (labelText) {
+                btn.innerHTML = `<i class="fa-solid ${locked ? 'fa-hourglass-half' : 'fa-download'}"></i> ${labelText}`;
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-download"></i> Lấy Link`;
+            }
+        }
+
+        function startFetchCooldown(remainingMs) {
+            if (cooldownTimerId) {
+                clearInterval(cooldownTimerId);
+                cooldownTimerId = null;
+            }
+            const endAt = Date.now() + remainingMs;
+            const tick = () => {
+                const leftSec = Math.ceil((endAt - Date.now()) / 1000);
+                if (leftSec <= 0) {
+                    clearInterval(cooldownTimerId);
+                    cooldownTimerId = null;
+                    if (!isFetchingInfo) setFetchButtonState(false);
+                    return;
+                }
+                setFetchButtonState(true, `Chờ ${leftSec}s`);
+            };
+            tick();
+            cooldownTimerId = setInterval(tick, 250);
+        }
+
         // --- WINGLASS LIQUID GLASS MOTION (AUTO ENABLED) ---
         window.addEventListener('pointermove', (e) => {
             const w = Math.max(window.innerWidth, 1);
@@ -506,14 +567,34 @@
         });
 
         async function fetchInfo() {
+            if (isFetchingInfo) return;
+
+            const now = Date.now();
+            const elapsed = now - lastFetchAt;
+            if (elapsed < FETCH_COOLDOWN_MS) {
+                const waitSec = Math.ceil((FETCH_COOLDOWN_MS - elapsed) / 1000);
+                showError(`Bấm hơi nhanh! Vui lòng đợi ${waitSec}s rồi thử lại.`);
+                startFetchCooldown(FETCH_COOLDOWN_MS - elapsed);
+                return;
+            }
+
             const url = document.getElementById('url-input').value.trim();
             if (!url) return;
+
+            if (url.length > 2048 || !isSupportedMediaUrl(url)) {
+                showError('Liên kết không hợp lệ hoặc không thuộc nền tảng hỗ trợ (YouTube, TikTok, SoundCloud, Spotify).');
+                return;
+            }
 
             const apiBase = getDefaultApiBase();
             if (window.location.protocol === 'https:' && apiBase.startsWith('http://')) {
                 showError(`Trình duyệt chặn trang HTTPS gọi API HTTP (${apiBase}). Hãy bấm nút "API" để nhập URL backend https://...`);
                 return;
             }
+
+            isFetchingInfo = true;
+            lastFetchAt = Date.now();
+            setFetchButtonState(true, 'Đang lấy...');
 
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), 25000);
@@ -531,7 +612,13 @@
                     signal: controller.signal
                 });
                 const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'Có lỗi xảy ra');
+                if (!res.ok) {
+                    const retryHeader = Number(res.headers.get('Retry-After'));
+                    if (res.status === 429 && retryHeader > 0) {
+                        startFetchCooldown(retryHeader * 1000);
+                    }
+                    throw new Error(data.error || 'Có lỗi xảy ra');
+                }
 
                 currentData = data;
                 document.getElementById('res-thumb').src = data.thumbnail || './hinhnen.png';
@@ -556,10 +643,32 @@
             } finally {
                 clearTimeout(timer);
                 document.getElementById('loading').classList.add('hidden');
+                isFetchingInfo = false;
+                if (!cooldownTimerId) {
+                    setFetchButtonState(false);
+                }
             }
         }
 
-        async function triggerDownload(downloadUrl, fallbackName) {
+        async function triggerDownload(downloadUrl, fallbackName, triggerBtn) {
+            const now = Date.now();
+            if (activeDownloads >= MAX_CONCURRENT_DOWNLOADS) {
+                showError(`Đang tải tối đa ${MAX_CONCURRENT_DOWNLOADS} file cùng lúc. Vui lòng đợi file hiện tại tải xong.`);
+                return;
+            }
+            if ((now - lastDownloadAt) < DOWNLOAD_COOLDOWN_MS) {
+                const waitSec = Math.ceil((DOWNLOAD_COOLDOWN_MS - (now - lastDownloadAt)) / 1000);
+                showError(`Thao tác tải quá nhanh! Vui lòng đợi ${waitSec}s trước khi bấm tải tiếp.`);
+                return;
+            }
+
+            lastDownloadAt = now;
+            activeDownloads += 1;
+            if (triggerBtn) {
+                triggerBtn.disabled = true;
+                triggerBtn.classList.add('opacity-60', 'pointer-events-none');
+            }
+
             hideError();
             showStatus('Đang xử lý và tải file từ máy chủ...');
             try {
@@ -585,6 +694,12 @@
             } catch (err) {
                 hideStatus();
                 showError('Lỗi tải file: ' + err.message);
+            } finally {
+                activeDownloads = Math.max(0, activeDownloads - 1);
+                if (triggerBtn) {
+                    triggerBtn.disabled = false;
+                    triggerBtn.classList.remove('opacity-60', 'pointer-events-none');
+                }
             }
         }
 
@@ -638,7 +753,7 @@
                 btn.type = 'button';
                 btn.className = `lg-spring ${btnStyle} hover:brightness-110 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 shrink-0 cursor-pointer`;
                 btn.innerHTML = '<i class="fa-solid fa-download"></i> Tải về';
-                btn.addEventListener('click', () => triggerDownload(downloadUrl, `${currentData.title || 'download'}`));
+                btn.addEventListener('click', () => triggerDownload(downloadUrl, `${currentData.title || 'download'}`, btn));
 
                 row.appendChild(infoCol);
                 row.appendChild(btn);
