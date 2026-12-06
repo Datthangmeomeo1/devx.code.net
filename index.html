@@ -231,6 +231,9 @@
         <button onclick="setPlatform('spotify')" id="tab-spotify" class="lg-spring winglass-pill-breathe text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
             <i class="fa-brands fa-spotify"></i> Spotify
         </button>
+        <button type="button" onclick="openApiModal()" id="tab-api" class="lg-spring winglass-pill-breathe bg-white/15 hover:bg-white/25 border border-white/30 text-white px-4 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-server"></i> API
+        </button>
         <button type="button" onclick="openDonateModal()" id="tab-donate" class="lg-spring winglass-pill-breathe pill-donate-btn px-4 md:px-5 py-2 rounded-full font-semibold text-sm flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-heart"></i> Ok ty please donate please
         </button>
@@ -253,7 +256,7 @@
 
         <div id="loading" class="hidden text-center py-8">
             <i class="fa-solid fa-circle-notch fa-spin text-3xl text-white mb-2"></i>
-            <p class="text-gray-200/85 text-sm">Đang phân tích dữ liệu từ máy chủ...</p>
+            <p class="text-gray-200/85 text-sm">Đang phân tích dữ liệu qua Cobalt API...</p>
         </div>
 
         <div id="status-box" class="hidden mt-4 bg-cyan-950/55 backdrop-blur-md border border-cyan-400/35 text-cyan-100 px-4 py-3 rounded-2xl text-sm"></div>
@@ -306,6 +309,26 @@
         </iframe>
     </div>
 
+    <div id="api-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4" onclick="if(event.target===this) closeApiModal()">
+        <div class="w-full max-w-md liquid-glass rounded-3xl p-6 relative text-white">
+            <button type="button" onclick="closeApiModal()" class="lg-spring absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-gray-200 cursor-pointer" aria-label="Đóng">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-lg font-bold mb-1">Cấu hình Cobalt API</h3>
+            <p class="text-xs text-gray-200/80 mb-4">Nhập URL instance Cobalt chạy qua <b>https://...</b> (có bật CORS cho GitHub Pages). Ví dụ: <code>https://cobalt.example.com</code></p>
+            <input type="text" id="api-base-input" placeholder="https://cobalt.example.com"
+                   class="w-full liquid-input rounded-2xl px-4 py-2.5 text-sm text-white placeholder-gray-300/60 focus:outline-none mb-4">
+            <div class="flex gap-2">
+                <button type="button" onclick="saveApiBaseInput()" class="lg-spring flex-1 tab-active-sp py-2.5 rounded-2xl font-semibold text-sm cursor-pointer">
+                    Lưu API
+                </button>
+                <button type="button" onclick="resetApiBaseInput()" class="lg-spring px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-semibold cursor-pointer">
+                    Mặc định
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div id="donate-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4" onclick="if(event.target===this) closeDonateModal()">
         <div class="w-full max-w-md liquid-glass rounded-3xl p-6 relative text-white">
             <button type="button" onclick="closeDonateModal()" class="lg-spring absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-gray-200 cursor-pointer" aria-label="Đóng">
@@ -330,18 +353,19 @@
     </div>
 
     <script>
-        const API_BASE = 'https://api.devxcode.com';
         let currentData = null;
 
         const FETCH_COOLDOWN_MS = 2000;
         const DOWNLOAD_COOLDOWN_MS = 3500;
         const MAX_CONCURRENT_DOWNLOADS = 2;
+        const DEFAULT_COBALT_API = 'https://api.cobalt.tools';
 
         let isFetchingInfo = false;
         let lastFetchAt = 0;
         let lastDownloadAt = 0;
         let activeDownloads = 0;
         let cooldownTimerId = null;
+
         const ALLOWED_DOMAINS = [
             'youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be',
             'tiktok.com', 'www.tiktok.com', 'm.tiktok.com', 'vm.tiktok.com', 'vt.tiktok.com',
@@ -413,14 +437,47 @@
             document.getElementById('donate-modal').classList.add('hidden');
         }
 
+        function openApiModal() {
+            document.getElementById('api-base-input').value = getDefaultApiBase();
+            document.getElementById('api-modal').classList.remove('hidden');
+        }
+
+        function closeApiModal() {
+            document.getElementById('api-modal').classList.add('hidden');
+        }
+
+        function saveApiBaseInput() {
+            const raw = document.getElementById('api-base-input').value.trim().replace(/\/+$/, '');
+            if (!raw) return;
+            localStorage.setItem('devx_api_base', raw);
+            closeApiModal();
+            hideError();
+            showStatus('Đã lưu Cobalt API: ' + raw);
+        }
+
+        function resetApiBaseInput() {
+            localStorage.removeItem('devx_api_base');
+            document.getElementById('api-base-input').value = getDefaultApiBase();
+        }
+
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeDonateModal();
+                closeApiModal();
             }
         });
 
         function getDefaultApiBase() {
-            return API_BASE;
+            const params = new URLSearchParams(window.location.search);
+            const fromQuery = params.get('api');
+            if (fromQuery) {
+                const cleaned = fromQuery.trim().replace(/\/+$/, '');
+                localStorage.setItem('devx_api_base', cleaned);
+                return cleaned;
+            }
+            const saved = localStorage.getItem('devx_api_base');
+            if (saved) return saved.replace(/\/+$/, '');
+            return DEFAULT_COBALT_API;
         }
 
         function showStatus(msg) {
@@ -497,6 +554,33 @@
             if (e.key === 'Enter') fetchInfo();
         });
 
+        async function requestCobalt(apiBase, payload, signal) {
+            const res = await fetch(`${apiBase}/`, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload),
+                signal
+            });
+
+            let data = null;
+            try {
+                data = await res.json();
+            } catch {
+                throw new Error(`Phản hồi không phải JSON (HTTP ${res.status})`);
+            }
+
+            if (!res.ok || data.status === 'error') {
+                const errDetail = typeof data?.error === 'object'
+                    ? (data.error.code || JSON.stringify(data.error))
+                    : (data?.error || `HTTP ${res.status}`);
+                throw new Error(String(errDetail));
+            }
+            return data;
+        }
+
         async function fetchInfo() {
             if (isFetchingInfo) return;
 
@@ -518,6 +602,10 @@
             }
 
             const apiBase = getDefaultApiBase();
+            if (window.location.protocol === 'https:' && apiBase.startsWith('http://')) {
+                showError(`Trình duyệt chặn trang HTTPS gọi API HTTP (${apiBase}). Hãy bấm nút "API" để nhập URL backend https://...`);
+                return;
+            }
 
             isFetchingInfo = true;
             lastFetchAt = Date.now();
@@ -532,39 +620,90 @@
             hideStatus();
 
             try {
-                const res = await fetch(`${apiBase}/api/info`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ url }),
-                    signal: controller.signal
-                });
-                const data = await res.json();
-                if (!res.ok) {
-                    const retryHeader = Number(res.headers.get('Retry-After'));
-                    if (res.status === 429 && retryHeader > 0) {
-                        startFetchCooldown(retryHeader * 1000);
+                const autoRes = await requestCobalt(apiBase, {
+                    url,
+                    videoQuality: '1080',
+                    audioFormat: 'mp3',
+                    downloadMode: 'auto'
+                }, controller.signal);
+
+                const formats = [];
+                let thumbnail = './hinhnen.png';
+                let title = autoRes.filename || 'Media từ Cobalt';
+
+                if (autoRes.status === 'picker' && Array.isArray(autoRes.picker)) {
+                    autoRes.picker.forEach((item, idx) => {
+                        if (item.thumb && thumbnail === './hinhnen.png') {
+                            thumbnail = item.thumb;
+                        }
+                        const isAudio = item.type === 'audio';
+                        formats.push({
+                            id: `picker-${idx}`,
+                            type: isAudio ? 'audio' : 'video',
+                            label: isAudio ? `Âm thanh #${idx + 1}` : `Media #${idx + 1} (${item.type || 'file'})`,
+                            desc: `Nguồn Cobalt (${autoRes.status})`,
+                            directUrl: item.url,
+                            filename: `cobalt_${idx + 1}.${isAudio ? 'mp3' : 'mp4'}`
+                        });
+                    });
+                } else if (autoRes.url) {
+                    formats.push({
+                        id: 'video-auto',
+                        type: 'video',
+                        label: 'Video / Media (Chất lượng cao nhất)',
+                        desc: `Chế độ tự động • Trạng thái: ${autoRes.status}`,
+                        directUrl: autoRes.url,
+                        filename: autoRes.filename || 'cobalt_video.mp4'
+                    });
+                }
+
+                try {
+                    const audioRes = await requestCobalt(apiBase, {
+                        url,
+                        audioFormat: 'mp3',
+                        downloadMode: 'audio'
+                    }, controller.signal);
+
+                    if (audioRes.url) {
+                        formats.push({
+                            id: 'audio-mp3',
+                            type: 'audio',
+                            label: 'Tải âm thanh (MP3)',
+                            desc: `Chế độ âm thanh • Trạng thái: ${audioRes.status}`,
+                            directUrl: audioRes.url,
+                            filename: audioRes.filename || 'cobalt_audio.mp3'
+                        });
                     }
-                    throw new Error(data.error || 'Có lỗi xảy ra');
+                } catch {
+                    // Một số link chỉ có video hoặc tự động trả về audio ở chế độ auto
                 }
 
-                currentData = data;
-                document.getElementById('res-thumb').src = data.thumbnail || './hinhnen.png';
-                document.getElementById('thumb-download-btn').href = data.thumbnail || '#';
-                document.getElementById('res-title').textContent = data.title || 'Không rõ tiêu đề';
-                document.getElementById('res-uploader').textContent = data.uploader || (data.platform || '').toUpperCase();
-                document.getElementById('res-duration').textContent = data.duration || 'N/A';
-
-                if (data.platform === 'soundcloud' || data.platform === 'spotify') {
-                    filterFormats('audio');
-                } else {
-                    filterFormats('video');
+                if (formats.length === 0) {
+                    throw new Error('Cobalt không trả về liên kết tải hợp lệ cho URL này.');
                 }
 
+                currentData = {
+                    url,
+                    title,
+                    uploader: 'COBALT API',
+                    duration: 'N/A',
+                    thumbnail,
+                    formats
+                };
+
+                document.getElementById('res-thumb').src = currentData.thumbnail;
+                document.getElementById('thumb-download-btn').href = currentData.thumbnail;
+                document.getElementById('res-title').textContent = currentData.title;
+                document.getElementById('res-uploader').textContent = currentData.uploader;
+                document.getElementById('res-duration').textContent = currentData.duration;
+
+                const hasVideo = formats.some(f => f.type === 'video');
+                filterFormats(hasVideo ? 'video' : 'audio');
                 document.getElementById('result-box').classList.remove('hidden');
             } catch (err) {
                 showError(
                     err.name === 'AbortError'
-                        ? 'Hết thời gian chờ (25s) khi lấy thông tin link. Kiểm tra kết nối hoặc cập nhật yt-dlp.'
+                        ? 'Hết thời gian chờ (25s) khi gọi Cobalt API.'
                         : `${err.message} (API: ${apiBase})`
                 );
             } finally {
@@ -597,36 +736,28 @@
             }
 
             hideError();
-            showStatus('Đang xử lý và tải file từ máy chủ...');
+            showStatus('Đang mở liên kết tải từ Cobalt...');
             try {
-                const res = await fetch(downloadUrl);
-                if (!res.ok) {
-                    const errText = await res.text();
-                    throw new Error(errText || `HTTP ${res.status}`);
-                }
-                const disposition = res.headers.get('Content-Disposition') || '';
-                const match = disposition.match(/filename\*?=(?:UTF-8''|")?([^";\n]+)/i);
-                const filename = match ? decodeURIComponent(match[1].replace(/"/g, '')) : fallbackName;
-
-                const blob = await res.blob();
-                const objectUrl = URL.createObjectURL(blob);
                 const a = document.createElement('a');
-                a.href = objectUrl;
-                a.download = filename;
+                a.href = downloadUrl;
+                a.download = fallbackName || 'cobalt_download';
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
                 document.body.appendChild(a);
                 a.click();
                 a.remove();
-                setTimeout(() => URL.revokeObjectURL(objectUrl), 10000);
-                showStatus('Đã tải file hoàn tất: ' + filename);
+                showStatus('Đã khởi tạo tải file: ' + (fallbackName || downloadUrl));
             } catch (err) {
                 hideStatus();
                 showError('Lỗi tải file: ' + err.message);
             } finally {
-                activeDownloads = Math.max(0, activeDownloads - 1);
-                if (triggerBtn) {
-                    triggerBtn.disabled = false;
-                    triggerBtn.classList.remove('opacity-60', 'pointer-events-none');
-                }
+                setTimeout(() => {
+                    activeDownloads = Math.max(0, activeDownloads - 1);
+                    if (triggerBtn) {
+                        triggerBtn.disabled = false;
+                        triggerBtn.classList.remove('opacity-60', 'pointer-events-none');
+                    }
+                }, 1200);
             }
         }
 
@@ -646,21 +777,18 @@
             if (filtered.length === 0) {
                 const emptyP = document.createElement('p');
                 emptyP.className = 'text-center text-gray-300/75 text-sm py-4';
-                emptyP.textContent = `Nền tảng này không hỗ trợ định dạng ${type.toUpperCase()}.`;
+                emptyP.textContent = `Không có định dạng ${type.toUpperCase()} cho liên kết này.`;
                 container.appendChild(emptyP);
                 return;
             }
 
-            const apiBase = getDefaultApiBase();
-            const btnStyle = currentData.platform === 'tiktok'
+            const btnStyle = currentData.url.includes('tiktok.com')
                 ? 'tab-active-tt'
-                : (currentData.platform === 'soundcloud'
+                : (currentData.url.includes('soundcloud.com')
                     ? 'tab-active-sc'
-                    : (currentData.platform === 'spotify' ? 'tab-active-sp' : 'tab-active-yt'));
+                    : (currentData.url.includes('spotify.com') ? 'tab-active-sp' : 'tab-active-yt'));
 
             filtered.forEach(item => {
-                const downloadUrl = `${apiBase}/api/download?url=${encodeURIComponent(currentData.url)}&format=${encodeURIComponent(item.id)}`;
-
                 const row = document.createElement('div');
                 row.className = 'flex items-center justify-between liquid-card px-4 py-3 rounded-2xl gap-3';
 
@@ -671,7 +799,7 @@
 
                 const descEl = document.createElement('div');
                 descEl.className = 'text-xs text-gray-200/75';
-                descEl.textContent = item.desc || 'Tự động ghép chất lượng cao nhất';
+                descEl.textContent = item.desc || 'Tải trực tiếp từ Cobalt';
 
                 infoCol.appendChild(labelEl);
                 infoCol.appendChild(descEl);
@@ -680,7 +808,7 @@
                 btn.type = 'button';
                 btn.className = `lg-spring ${btnStyle} hover:brightness-110 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 shrink-0 cursor-pointer`;
                 btn.innerHTML = '<i class="fa-solid fa-download"></i> Tải về';
-                btn.addEventListener('click', () => triggerDownload(downloadUrl, `${currentData.title || 'download'}`, btn));
+                btn.addEventListener('click', () => triggerDownload(item.directUrl, item.filename, btn));
 
                 row.appendChild(infoCol);
                 row.appendChild(btn);
