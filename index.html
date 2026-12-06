@@ -231,9 +231,6 @@
         <button onclick="setPlatform('spotify')" id="tab-spotify" class="lg-spring winglass-pill-breathe text-gray-200/80 hover:text-white px-4 md:px-5 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
             <i class="fa-brands fa-spotify"></i> Spotify
         </button>
-        <button type="button" onclick="openApiModal()" id="tab-api" class="lg-spring winglass-pill-breathe bg-white/15 hover:bg-white/25 border border-white/30 text-white px-4 py-2 rounded-full font-medium text-sm flex items-center gap-2 cursor-pointer">
-            <i class="fa-solid fa-server"></i> API
-        </button>
         <button type="button" onclick="openDonateModal()" id="tab-donate" class="lg-spring winglass-pill-breathe pill-donate-btn px-4 md:px-5 py-2 rounded-full font-semibold text-sm flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-heart"></i> Ok ty please donate please
         </button>
@@ -309,26 +306,6 @@
         </iframe>
     </div>
 
-    <div id="api-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4" onclick="if(event.target===this) closeApiModal()">
-        <div class="w-full max-w-md liquid-glass rounded-3xl p-6 relative text-white">
-            <button type="button" onclick="closeApiModal()" class="lg-spring absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-gray-200 cursor-pointer" aria-label="Đóng">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <h3 class="text-lg font-bold mb-1">Cấu hình Backend API</h3>
-            <p class="text-xs text-gray-200/80 mb-4">Khi mở trên GitHub Pages (HTTPS), hãy nhập URL backend <b>https://...</b> (ví dụ link ngrok HTTPS trỏ port 5050) và bật CORS trên server.</p>
-            <input type="text" id="api-base-input" placeholder="https://xxxx.ngrok-free.dev"
-                   class="w-full liquid-input rounded-2xl px-4 py-2.5 text-sm text-white placeholder-gray-300/60 focus:outline-none mb-4">
-            <div class="flex gap-2">
-                <button type="button" onclick="saveApiBaseInput()" class="lg-spring flex-1 tab-active-sp py-2.5 rounded-2xl font-semibold text-sm cursor-pointer">
-                    Lưu API
-                </button>
-                <button type="button" onclick="resetApiBaseInput()" class="lg-spring px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-semibold cursor-pointer">
-                    Mặc định
-                </button>
-            </div>
-        </div>
-    </div>
-
     <div id="donate-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4" onclick="if(event.target===this) closeDonateModal()">
         <div class="w-full max-w-md liquid-glass rounded-3xl p-6 relative text-white">
             <button type="button" onclick="closeDonateModal()" class="lg-spring absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-gray-200 cursor-pointer" aria-label="Đóng">
@@ -353,6 +330,7 @@
     </div>
 
     <script>
+        const API_BASE = 'https://mentor-headers-define-messaging.trycloudflare.com';
         let currentData = null;
 
         const FETCH_COOLDOWN_MS = 2000;
@@ -435,53 +413,14 @@
             document.getElementById('donate-modal').classList.add('hidden');
         }
 
-        function openApiModal() {
-            document.getElementById('api-base-input').value = getDefaultApiBase();
-            document.getElementById('api-modal').classList.remove('hidden');
-        }
-
-        function closeApiModal() {
-            document.getElementById('api-modal').classList.add('hidden');
-        }
-
-        function saveApiBaseInput() {
-            const raw = document.getElementById('api-base-input').value.trim().replace(/\/+$/, '');
-            if (!raw) return;
-            localStorage.setItem('devx_api_base', raw);
-            closeApiModal();
-            hideError();
-            showStatus('Đã lưu API: ' + raw);
-        }
-
-        function resetApiBaseInput() {
-            localStorage.removeItem('devx_api_base');
-            document.getElementById('api-base-input').value = getDefaultApiBase();
-        }
-
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeDonateModal();
-                closeApiModal();
             }
         });
 
         function getDefaultApiBase() {
-            const params = new URLSearchParams(window.location.search);
-            const fromQuery = params.get('api');
-            if (fromQuery) {
-                const cleaned = fromQuery.trim().replace(/\/+$/, '');
-                localStorage.setItem('devx_api_base', cleaned);
-                return cleaned;
-            }
-            const saved = localStorage.getItem('devx_api_base');
-            if (saved) return saved.replace(/\/+$/, '');
-            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-                if (window.location.hostname.endsWith('github.io')) {
-                    return 'http://192.168.1.8:5050';
-                }
-                return window.location.origin;
-            }
-            return 'http://192.168.1.8:5050';
+            return API_BASE;
         }
 
         function showStatus(msg) {
@@ -579,10 +518,6 @@
             }
 
             const apiBase = getDefaultApiBase();
-            if (window.location.protocol === 'https:' && apiBase.startsWith('http://')) {
-                showError(`Trình duyệt chặn trang HTTPS gọi API HTTP (${apiBase}). Hãy bấm nút "API" để nhập URL backend https://...`);
-                return;
-            }
 
             isFetchingInfo = true;
             lastFetchAt = Date.now();
